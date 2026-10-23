@@ -5,6 +5,7 @@ import { formatCurrency } from '../lib/utils';
 import { clsx } from 'clsx';
 import { ObligationModal } from '../components/ObligationModal';
 import { ObligationPaymentModal } from '../components/ObligationPaymentModal';
+import { Pagination } from '../components/Pagination';
 
 interface Obligation {
   id: string;
@@ -30,7 +31,7 @@ interface Partner {
 }
 
 export const Obligaciones = () => {
-  const { globalSearchTerm } = useOutletContext<{ globalSearchTerm: string }>();
+  const { globalSearch: globalSearchTerm } = useOutletContext<{ globalSearch: string }>();
   const navigate = useNavigate();
 
   const [obligations, setObligations] = useState<Obligation[]>([]);
@@ -135,88 +136,100 @@ export const Obligaciones = () => {
     currentPage * itemsPerPage
   );
 
+  const getObligationMeta = (ob: Obligation) => {
+    const typeLabel = ob.type === 'DEBT' ? 'Préstamo' : ob.type === 'PURCHASE' ? 'Compra' : 'Gastos';
+    const isOverdue = ob.status === 'OVERDUE' || (ob.status === 'ACTIVE' && new Date(ob.dueDate) < new Date());
+    const statusMap: Record<string, { label: string; classes: string }> = {
+      'ACTIVE': { label: 'Pendiente', classes: isOverdue ? 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400' : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400' },
+      'PAID': { label: 'Pagado', classes: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' },
+      'OVERDUE': { label: 'Vencido', classes: 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400' }
+    };
+    const activeStatus = isOverdue && ob.status !== 'PAID' ? statusMap['OVERDUE'] : statusMap[ob.status] || statusMap['ACTIVE'];
+    return { typeLabel, isOverdue, activeStatus };
+  };
+
   return (
-    <div className="flex-1 overflow-y-auto p-4 md:p-8">
+    <div className="flex-1 overflow-y-auto md:p-8">
       {/* Header Section */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 md:mb-8">
         <div>
           <h2 className="text-2xl md:text-3xl font-black text-primary dark:text-slate-100 tracking-tight">Obligaciones</h2>
           <p className="text-sm md:text-base text-slate-500 dark:text-slate-400">Control de préstamos, deudas y cuentas pendientes</p>
         </div>
-        <div className="flex items-center gap-3">
-          <button 
+        <div className="grid grid-cols-2 md:flex md:items-center gap-3">
+          <button
             onClick={() => navigate('/obligations/movements')}
-            className="bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-6 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-all active:scale-95 whitespace-nowrap"
+            className="bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-4 md:px-6 py-3 md:py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-all active:scale-95 whitespace-nowrap"
           >
             <span className="material-symbols-outlined text-lg">history</span>
-            Ver Movimientos
+            <span className="sm:hidden">Historial</span><span className="hidden sm:inline">Ver Movimientos</span>
           </button>
           <button 
             onClick={() => { setSelectedObligation(null); setIsModalOpen(true); }}
-            className="bg-primary text-white px-6 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 active:scale-95 whitespace-nowrap"
+            className="bg-primary text-white px-4 md:px-6 py-3 md:py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 active:scale-95 whitespace-nowrap"
           >
             <span className="material-symbols-outlined text-lg">add_circle</span>
-            Nueva Obligación
+            <span>Nueva<span className="hidden sm:inline"> Obligación</span></span>
           </button>
         </div>
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden group">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-6 mb-6 md:mb-8">
+        <div className="col-span-2 md:col-span-1 bg-white dark:bg-slate-900 p-4 md:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden group">
           <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:scale-110 transition-transform duration-500">
             <span className="material-symbols-outlined text-8xl text-primary">account_balance_wallet</span>
           </div>
-          <div className="flex items-center justify-between mb-4 relative z-10">
-            <p className="text-slate-500 dark:text-slate-400 text-sm font-bold uppercase tracking-wider">Total Deudas</p>
-            <div className="size-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary shadow-inner">
+          <div className="flex items-center justify-between mb-2 md:mb-4 relative z-10">
+            <p className="text-slate-500 dark:text-slate-400 text-xs md:text-sm font-bold uppercase tracking-wider">Total Deudas</p>
+            <div className="size-8 md:size-10 shrink-0 bg-primary/10 rounded-xl flex items-center justify-center text-primary shadow-inner">
               <span className="material-symbols-outlined">account_balance_wallet</span>
             </div>
           </div>
-          <h3 className="text-3xl font-black tracking-tight text-slate-900 dark:text-slate-100 relative z-10">
+          <h3 className="text-2xl md:text-3xl font-black tracking-tight text-slate-900 dark:text-slate-100 relative z-10">
             {formatCurrency(totalDeudas)}
           </h3>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden group">
+        <div className="bg-white dark:bg-slate-900 p-4 md:p-6 rounded-2xl min-w-0 border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden group">
            <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:scale-110 transition-transform duration-500">
             <span className="material-symbols-outlined text-8xl text-red-500">warning</span>
           </div>
-          <div className="flex items-center justify-between mb-4 relative z-10">
-            <p className="text-slate-500 dark:text-slate-400 text-sm font-bold uppercase tracking-wider">Vencidas</p>
-            <div className="size-10 bg-red-100 dark:bg-red-500/20 rounded-xl flex items-center justify-center text-red-600 dark:text-red-400 shadow-inner">
+          <div className="flex items-center justify-between mb-2 md:mb-4 relative z-10">
+            <p className="text-slate-500 dark:text-slate-400 text-xs md:text-sm font-bold uppercase tracking-wider">Vencidas</p>
+            <div className="size-8 md:size-10 shrink-0 bg-red-100 dark:bg-red-500/20 rounded-xl flex items-center justify-center text-red-600 dark:text-red-400 shadow-inner">
               <span className="material-symbols-outlined">warning</span>
             </div>
           </div>
-          <h3 className="text-3xl font-black tracking-tight text-red-600 dark:text-red-400 relative z-10">
+          <h3 className="text-lg sm:text-2xl md:text-3xl font-black break-words tracking-tight text-red-600 dark:text-red-400 relative z-10">
             {formatCurrency(vencidas)}
           </h3>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden group">
+        <div className="bg-white dark:bg-slate-900 p-4 md:p-6 rounded-2xl min-w-0 border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden group">
            <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:scale-110 transition-transform duration-500">
             <span className="material-symbols-outlined text-8xl text-emerald-500">payments</span>
           </div>
-          <div className="flex items-center justify-between mb-4 relative z-10">
-            <p className="text-slate-500 dark:text-slate-400 text-sm font-bold uppercase tracking-wider">Pagos Historicos</p>
-            <div className="size-10 bg-emerald-100 dark:bg-emerald-500/20 rounded-xl flex items-center justify-center text-emerald-600 dark:text-emerald-400 shadow-inner">
+          <div className="flex items-center justify-between mb-2 md:mb-4 relative z-10">
+            <p className="text-slate-500 dark:text-slate-400 text-xs md:text-sm font-bold uppercase tracking-wider">Pagos Historicos</p>
+            <div className="size-8 md:size-10 shrink-0 bg-emerald-100 dark:bg-emerald-500/20 rounded-xl flex items-center justify-center text-emerald-600 dark:text-emerald-400 shadow-inner">
               <span className="material-symbols-outlined">payments</span>
             </div>
           </div>
-          <h3 className="text-3xl font-black tracking-tight text-emerald-600 dark:text-emerald-400 relative z-10">
+          <h3 className="text-lg sm:text-2xl md:text-3xl font-black break-words tracking-tight text-emerald-600 dark:text-emerald-400 relative z-10">
             {formatCurrency(pagadas)}
           </h3>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm mb-6 flex flex-wrap gap-4 items-center">
-        <div className="flex items-center gap-2">
+      <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm mb-6 grid grid-cols-2 gap-3 md:flex md:flex-wrap md:gap-4 md:items-center">
+        <div className="hidden md:flex items-center gap-2">
           <span className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-md">Filtros</span>
         </div>
         
-        <div className="relative">
-          <select value={typeFilter} onChange={(e) => { setTypeFilter(e.target.value); setCurrentPage(1); }} className="bg-slate-50 dark:bg-slate-800 border-none rounded-xl text-sm font-bold py-2.5 pl-4 pr-10 appearance-none focus:ring-2 focus:ring-primary/20 text-slate-700 dark:text-slate-300 transition-shadow cursor-pointer">
+        <div className="relative min-w-0">
+          <select value={typeFilter} onChange={(e) => { setTypeFilter(e.target.value); setCurrentPage(1); }} className="w-full md:w-auto bg-slate-50 dark:bg-slate-800 border-none rounded-xl text-sm font-bold py-2.5 pl-4 pr-10 appearance-none focus:ring-2 focus:ring-primary/20 text-slate-700 dark:text-slate-300 transition-shadow cursor-pointer">
             <option>Todos</option>
             <option>Préstamos</option>
             <option>Compras</option>
@@ -225,8 +238,8 @@ export const Obligaciones = () => {
           <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 text-lg">expand_more</span>
         </div>
 
-        <div className="relative">
-          <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }} className="bg-slate-50 dark:bg-slate-800 border-none rounded-xl text-sm font-bold py-2.5 pl-4 pr-10 appearance-none focus:ring-2 focus:ring-primary/20 text-slate-700 dark:text-slate-300 transition-shadow cursor-pointer">
+        <div className="relative min-w-0">
+          <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }} className="w-full md:w-auto bg-slate-50 dark:bg-slate-800 border-none rounded-xl text-sm font-bold py-2.5 pl-4 pr-10 appearance-none focus:ring-2 focus:ring-primary/20 text-slate-700 dark:text-slate-300 transition-shadow cursor-pointer">
             <option>Todos</option>
             <option>Pendiente</option>
             <option>Vencido</option>
@@ -235,8 +248,8 @@ export const Obligaciones = () => {
           <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 text-lg">expand_more</span>
         </div>
         
-        <div className="ml-auto">
-          <button onClick={() => { setTypeFilter('Todos'); setStatusFilter('Todos'); }} className="text-slate-500 hover:text-primary dark:hover:text-primary-light text-sm font-bold flex items-center gap-1.5 px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+        <div className="col-span-2 md:ml-auto">
+          <button onClick={() => { setTypeFilter('Todos'); setStatusFilter('Todos'); }} className="text-slate-500 hover:text-primary dark:hover:text-primary-light text-sm font-bold flex items-center justify-center w-full md:w-auto gap-1.5 px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
             <span className="material-symbols-outlined text-xl">filter_alt_off</span>
             Limpiar
           </button>
@@ -245,7 +258,82 @@ export const Obligaciones = () => {
 
       {/* Table Content */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Mobile: card list */}
+        <div className="md:hidden">
+          {isLoading ? (
+            <div className="px-6 py-12 text-center text-slate-500">
+              <span className="material-symbols-outlined animate-spin text-4xl mb-2 text-primary opacity-50">progress_activity</span>
+              <p className="font-medium text-sm">Cargando obligaciones...</p>
+            </div>
+          ) : paginatedObligations.length === 0 ? (
+            <div className="px-6 py-12 text-center text-slate-500">
+              <span className="material-symbols-outlined text-4xl mb-2 opacity-50">receipt_long</span>
+              <p className="font-medium text-sm">No se encontraron obligaciones</p>
+            </div>
+          ) : (
+            <ul className="divide-y divide-slate-100 dark:divide-slate-800/80">
+              {paginatedObligations.map(ob => {
+                const { typeLabel, isOverdue, activeStatus } = getObligationMeta(ob);
+                const remaining = Number(ob.remainingAmount);
+                const initial = Number(ob.initialAmount);
+                const paidPct = initial > 0 ? Math.min(100, Math.max(0, ((initial - remaining) / initial) * 100)) : 0;
+                return (
+                  <li key={ob.id} className="p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">{ob.name}</p>
+                        <p className="text-xs text-slate-500 font-medium truncate">{ob.partner?.name || 'Sin Tercero'} · {typeLabel}</p>
+                      </div>
+                      <span className={clsx("shrink-0 px-2 py-1 rounded-md text-[10px] font-black uppercase tracking-widest", activeStatus.classes)}>
+                        {activeStatus.label}
+                      </span>
+                    </div>
+
+                    <div className="mt-3 flex items-end justify-between gap-3">
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Saldo pendiente</p>
+                        <p className={clsx("text-lg font-black leading-tight", remaining === 0 ? "text-slate-400" : isOverdue ? "text-red-600 dark:text-red-400" : "text-primary dark:text-slate-100")}>
+                          {formatCurrency(remaining)}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Vence</p>
+                        <p className={clsx("text-xs font-bold uppercase", isOverdue && ob.status !== 'PAID' ? "text-red-600 dark:text-red-400" : "text-slate-600 dark:text-slate-400")}>
+                          {new Date(ob.dueDate).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-2">
+                      <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                        <div className="h-full rounded-full bg-emerald-500" style={{ width: `${paidPct}%` }}></div>
+                      </div>
+                      <p className="mt-1 text-[11px] text-slate-500">Pagado {paidPct.toFixed(0)}% de {formatCurrency(initial)}</p>
+                    </div>
+
+                    <div className="flex items-center gap-2 mt-3">
+                      {remaining > 0 && (
+                        <button onClick={(e) => handlePay(e, ob)} className="flex-1 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-sm font-bold flex items-center justify-center gap-1.5 active:bg-emerald-100">
+                          <span className="material-symbols-outlined text-[18px]">payments</span>
+                          Pagar
+                        </button>
+                      )}
+                      <button onClick={(e) => handleEdit(e, ob)} className="size-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 flex items-center justify-center active:bg-slate-200" aria-label="Editar">
+                        <span className="material-symbols-outlined text-[18px]">edit</span>
+                      </button>
+                      <button onClick={(e) => handleDelete(e, ob.id)} className="size-10 rounded-xl bg-red-50 dark:bg-red-500/10 text-red-600 flex items-center justify-center active:bg-red-100" aria-label="Eliminar">
+                        <span className="material-symbols-outlined text-[18px]">delete</span>
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+
+        {/* Desktop: table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[800px]">
             <thead>
               <tr className="bg-slate-50/50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
@@ -275,16 +363,8 @@ export const Obligaciones = () => {
                 </tr>
               ) : (
                 paginatedObligations.map(ob => {
-                  const typeLabel = ob.type === 'DEBT' ? 'Préstamo' : ob.type === 'PURCHASE' ? 'Compra' : 'Gastos';
-                  const isOverdue = ob.status === 'OVERDUE' || (ob.status === 'ACTIVE' && new Date(ob.dueDate) < new Date());
-                  const statusMap: Record<string, { label: string; classes: string }> = {
-                    'ACTIVE': { label: 'Pendiente', classes: isOverdue ? 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400' : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400' },
-                    'PAID': { label: 'Pagado', classes: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' },
-                    'OVERDUE': { label: 'Vencido', classes: 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400' }
-                  };
-                  
-                  const activeStatus = isOverdue && ob.status !== 'PAID' ? statusMap['OVERDUE'] : statusMap[ob.status] || statusMap['ACTIVE'];
-                  
+                  const { typeLabel, isOverdue, activeStatus } = getObligationMeta(ob);
+
                   return (
                     <tr key={ob.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors group">
                       <td className="px-6 py-4">
@@ -313,7 +393,7 @@ export const Obligaciones = () => {
                         </span>
                       </td>
                       <td className="px-6 py-4 text-right">
-                        <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="flex items-center justify-end gap-1 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 transition-opacity">
                           {Number(ob.remainingAmount) > 0 && (
                             <button onClick={(e) => handlePay(e, ob)} className="size-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 hover:bg-emerald-100 transition-colors flex items-center justify-center mr-2" title="Pagar">
                               <span className="material-symbols-outlined text-[18px]">payments</span>
@@ -335,45 +415,8 @@ export const Obligaciones = () => {
           </table>
         </div>
         
-        {/* Pagination */}
         {!isLoading && filteredObligations.length > 0 && (
-          <div className="px-6 py-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between bg-slate-50/30 dark:bg-slate-900/50">
-            <span className="text-sm font-medium text-slate-500">
-              Mostrando {Math.min((currentPage - 1) * itemsPerPage + 1, filteredObligations.length)} a {Math.min(currentPage * itemsPerPage, filteredObligations.length)} de <strong className="text-slate-900 dark:text-white font-bold">{filteredObligations.length}</strong>
-            </span>
-            <div className="flex items-center gap-1.5">
-              <button 
-                onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-                disabled={currentPage === 1}
-                className="size-8 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 text-slate-600 dark:text-slate-300 transition-colors"
-               >
-                <span className="material-symbols-outlined text-lg">chevron_left</span>
-              </button>
-              
-              {Array.from({ length: totalPages }).map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setCurrentPage(i + 1)}
-                  className={clsx(
-                    "size-8 flex items-center justify-center rounded-lg text-sm font-black transition-all",
-                    currentPage === i + 1 
-                      ? "bg-primary text-white shadow-md shadow-primary/20 scale-105" 
-                      : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold"
-                  )}
-                >
-                  {i + 1}
-                </button>
-              ))}
-
-              <button 
-                onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
-                disabled={currentPage === totalPages}
-                className="size-8 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 text-slate-600 dark:text-slate-300 transition-colors"
-              >
-                <span className="material-symbols-outlined text-lg">chevron_right</span>
-              </button>
-            </div>
-          </div>
+          <Pagination currentPage={currentPage} totalPages={totalPages} totalItems={filteredObligations.length} itemsPerPage={itemsPerPage} onPageChange={setCurrentPage} itemLabel="obligaciones" />
         )}
       </div>
 

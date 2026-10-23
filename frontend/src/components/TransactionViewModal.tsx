@@ -27,11 +27,11 @@ export const TransactionViewModal = ({ transaction, isOpen, onClose }: Transacti
   if (!isOpen || !transaction) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <div className="fixed inset-0 m-0 z-[100] flex items-end sm:items-center justify-center sm:p-4">
       <div className="absolute inset-0 bg-slate-900/50 dark:bg-background-dark/80 backdrop-blur-sm transition-opacity" onClick={onClose}></div>
       
-      <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in zoom-in-95 duration-200">
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 px-6 py-4">
+      <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto overscroll-contain animate-sheet-up sm:animate-none">
+        <div className="sticky top-0 z-10 bg-white dark:bg-slate-900 flex items-center justify-between border-b border-slate-100 dark:border-slate-800 px-5 sm:px-6 py-4">
           <div className="flex items-center gap-3 text-primary dark:text-white">
             <span className="material-symbols-outlined">receipt_long</span>
             <h2 className="text-lg font-bold tracking-tight">Detalle del Movimiento</h2>
@@ -41,13 +41,13 @@ export const TransactionViewModal = ({ transaction, isOpen, onClose }: Transacti
           </button>
         </div>
 
-        <div className="p-6 space-y-6">
+        <div className="p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 space-y-6">
           <div className="text-center">
             <p className="text-sm font-bold text-slate-500 uppercase tracking-widest mb-2">
               {transaction.type === 'INCOME' ? 'Ingreso' : transaction.type === 'EXPENSE' ? 'Gasto' : transaction.type === 'ALLOCATION' ? 'Reparto' : 'Transferencia'}
             </p>
             <h3 className={clsx(
-              "text-4xl font-black mb-1",
+              "text-3xl sm:text-4xl font-black mb-1 break-words",
               transaction.type === 'INCOME' ? 'text-emerald-600 dark:text-emerald-400' : 
               transaction.type === 'EXPENSE' ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'
             )}>
@@ -118,7 +118,7 @@ export const TransactionViewModal = ({ transaction, isOpen, onClose }: Transacti
                   <div className="p-2 rounded-lg bg-primary/10 text-primary">
                     <span className="material-symbols-outlined text-xl block">image</span>
                   </div>
-                  <span className="text-sm font-bold text-slate-700 dark:text-slate-300 truncate max-w-[200px]">
+                  <span className="text-sm font-bold text-slate-700 dark:text-slate-300 truncate max-w-[180px] sm:max-w-[200px]">
                     {transaction.attachmentUrl.split('/').pop() || 'Archivo adjunto'}
                   </span>
                 </div>

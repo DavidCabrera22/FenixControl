@@ -5,6 +5,7 @@ import { formatCurrency } from '../lib/utils';
 import { clsx } from 'clsx';
 import { AllocationModal } from '../components/AllocationModal';
 import { AllocationViewModal } from '../components/AllocationViewModal';
+import { Pagination } from '../components/Pagination';
 
 interface Allocation {
   id: string;
@@ -123,7 +124,7 @@ export const Allocations = () => {
   };
 
   return (
-    <div className="p-4 md:p-8 space-y-6 md:space-y-8 animate-in fade-in duration-500">
+    <div className="md:p-8 space-y-6 md:space-y-8 animate-in fade-in duration-500">
       
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -133,7 +134,7 @@ export const Allocations = () => {
         </div>
         <button 
           onClick={() => { setSelectedAllocationForEdit(null); setIsModalOpen(true); }}
-          className="flex items-center justify-center gap-2 px-6 py-2.5 bg-primary text-white font-semibold rounded-lg hover:bg-primary/90 shadow-sm transition-all transform hover:-translate-y-0.5 active:translate-y-0 w-full md:w-auto"
+          className="flex items-center justify-center gap-2 px-6 py-3 md:py-2.5 bg-primary text-white font-semibold rounded-xl md:rounded-lg hover:bg-primary/90 shadow-sm transition-all transform hover:-translate-y-0.5 active:translate-y-0 w-full md:w-auto"
         >
           <span className="material-symbols-outlined text-xl">add</span>
           <span>Crear Reparto</span>
@@ -141,9 +142,9 @@ export const Allocations = () => {
       </div>
 
       {/* Filters */}
-      <div className="bg-white dark:bg-slate-900 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-wrap items-end gap-4 relative z-10">
+      <div className="bg-white dark:bg-slate-900 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-end sm:gap-4 relative z-10">
         
-        <div className="flex flex-col gap-1 w-full sm:flex-1 min-w-[160px]">
+        <div className="flex flex-col gap-1 min-w-0 sm:flex-1 sm:min-w-[160px]">
           <label className="text-[10px] font-bold uppercase text-slate-400 tracking-widest px-1">Cuenta</label>
           <select 
             value={filterAccount}
@@ -157,7 +158,7 @@ export const Allocations = () => {
           </select>
         </div>
 
-        <div className="flex flex-col gap-1 w-full sm:flex-1 min-w-[140px]">
+        <div className="flex flex-col gap-1 min-w-0 sm:flex-1 sm:min-w-[140px]">
           <label className="text-[10px] font-bold uppercase text-slate-400 tracking-widest px-1">Estado</label>
           <select 
             value={filterStatus}
@@ -171,41 +172,92 @@ export const Allocations = () => {
           </select>
         </div>
 
-        <div className="flex flex-col gap-1 pt-4 w-full sm:w-auto">
-          <button onClick={handleResetFilters} className="text-primary dark:text-primary font-semibold text-sm hover:underline px-2 w-full sm:w-auto text-left sm:text-center mt-2 sm:mt-0">
+        <div className="col-span-2 flex flex-col gap-1 sm:pt-4 w-full sm:w-auto">
+          <button onClick={handleResetFilters} className="text-primary dark:text-slate-300 font-semibold text-sm hover:underline px-2 py-2 sm:py-0 w-full sm:w-auto text-center">
             Limpiar filtros
           </button>
         </div>
       </div>
 
       {/* Summary cards — react to active filters */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 px-5 py-4 flex items-center justify-between">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+        <div className="col-span-2 sm:col-span-1 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 px-4 sm:px-5 py-4 flex items-center justify-between">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Total distribuido</p>
             <p className="text-xl font-black text-slate-900 dark:text-white mt-0.5">{formatCurrency(totalDistribuido)}</p>
           </div>
           <span className="material-symbols-outlined text-2xl text-primary opacity-70">share</span>
         </div>
-        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 px-5 py-4 flex items-center justify-between">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 px-4 sm:px-5 py-4 flex items-center justify-between min-w-0">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">En borrador</p>
-            <p className="text-xl font-black text-amber-600 mt-0.5">{formatCurrency(totalOpen)}</p>
+            <p className="text-lg sm:text-xl font-black text-amber-600 mt-0.5 break-words">{formatCurrency(totalOpen)}</p>
           </div>
-          <span className="material-symbols-outlined text-2xl text-amber-400 opacity-70">pending</span>
+          <span className="hidden sm:inline material-symbols-outlined text-2xl text-amber-400 opacity-70">pending</span>
         </div>
-        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 px-5 py-4 flex items-center justify-between">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 px-4 sm:px-5 py-4 flex items-center justify-between min-w-0">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Confirmados</p>
-            <p className="text-xl font-black text-emerald-600 mt-0.5">{formatCurrency(totalClosed)}</p>
+            <p className="text-lg sm:text-xl font-black text-emerald-600 mt-0.5 break-words">{formatCurrency(totalClosed)}</p>
           </div>
-          <span className="material-symbols-outlined text-2xl text-emerald-500 opacity-70">check_circle</span>
+          <span className="hidden sm:inline material-symbols-outlined text-2xl text-emerald-500 opacity-70">check_circle</span>
         </div>
       </div>
 
       {/* Table */}
       <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden relative z-0">
-        <div className="overflow-x-auto">
+        {/* Mobile: card list */}
+        <div className="md:hidden">
+          {loading ? (
+            <div className="px-6 py-8 text-center text-slate-500 flex items-center justify-center gap-2">
+              <span className="material-symbols-outlined animate-spin">progress_activity</span>
+              Cargando repartos...
+            </div>
+          ) : paginatedAllocations.length === 0 ? (
+            <div className="px-6 py-12 flex flex-col items-center justify-center gap-3 text-slate-500">
+              <div className="size-12 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                <span className="material-symbols-outlined text-2xl text-slate-400">search_off</span>
+              </div>
+              <p className="text-sm font-medium">No se encontraron repartos</p>
+            </div>
+          ) : (
+            <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+              {paginatedAllocations.map((allocation) => (
+                <li key={allocation.id} className="p-4 active:bg-slate-50 dark:active:bg-slate-800/40 transition-colors" onClick={() => { setSelectedAllocationForView(allocation); setIsViewModalOpen(true); }}>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{allocation.account?.name || 'Varios'}</p>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        {new Date(allocation.date).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })}
+                        {' · '}{allocation.allocationLines?.length || 0} líneas
+                      </p>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <p className="text-sm font-black text-slate-900 dark:text-white whitespace-nowrap">{formatCurrency(Number(allocation.totalAmount))}</p>
+                      <span className={clsx("inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold border", getStatusColor(allocation.status))}>
+                        <span className={clsx("size-1.5 rounded-full", getStatusDotColor(allocation.status))}></span>
+                        {getStatusLabel(allocation.status)}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex justify-end gap-1 mt-2 -mb-1 -mr-1">
+                    <button onClick={(e) => { e.stopPropagation(); setSelectedAllocationForEdit(allocation); setIsModalOpen(true); }} className="flex items-center gap-1 px-3 h-9 text-xs font-bold text-slate-600 dark:text-slate-300 rounded-lg active:bg-slate-100 dark:active:bg-slate-800">
+                      <span className="material-symbols-outlined text-[18px]">edit</span>
+                      Editar
+                    </button>
+                    <button onClick={(e) => { e.stopPropagation(); handleDelete(allocation.id); }} className="flex items-center gap-1 px-3 h-9 text-xs font-bold text-rose-600 dark:text-rose-400 rounded-lg active:bg-rose-50 dark:active:bg-rose-900/20">
+                      <span className="material-symbols-outlined text-[18px]">delete</span>
+                      Eliminar
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {/* Desktop: table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[800px]">
             <thead>
               <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700">
@@ -263,7 +315,7 @@ export const Allocations = () => {
                        </span>
                     </td>
                     <td className="px-6 py-4 text-center">
-                      <div className="flex justify-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="flex justify-center gap-1 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 transition-opacity">
                         <button onClick={(e) => { e.stopPropagation(); setSelectedAllocationForView(allocation); setIsViewModalOpen(true); }} className="p-1.5 text-slate-400 hover:text-blue-500 transition-colors rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" title="Ver detalle">
                           <span className="material-symbols-outlined text-[20px]">visibility</span>
                         </button>
@@ -282,46 +334,8 @@ export const Allocations = () => {
           </table>
         </div>
 
-        {/* Pagination control */}
         {filteredAllocations.length > 0 && (
-          <div className="px-4 md:px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-50/50 dark:bg-slate-800/30">
-            <p className="text-xs text-slate-500 font-medium">
-              Mostrando {Math.min((currentPage - 1) * itemsPerPage + 1, filteredAllocations.length)}-
-              {Math.min(currentPage * itemsPerPage, filteredAllocations.length)} de {filteredAllocations.length} repartos registrados
-            </p>
-            <div className="flex items-center gap-1">
-              <button 
-                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                disabled={currentPage === 1}
-                className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800 disabled:opacity-50 transition-all dark:text-slate-300"
-              >
-                <span className="material-symbols-outlined text-sm leading-none">chevron_left</span>
-              </button>
-              
-              {Array.from({ length: totalPages }).map((_, idx) => (
-                <button 
-                  key={idx}
-                  onClick={() => setCurrentPage(idx + 1)}
-                  className={clsx(
-                    "px-3 py-1 rounded text-xs transition-all",
-                    currentPage === idx + 1 
-                      ? "bg-primary text-white font-bold shadow-sm"
-                      : "border border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800 font-bold dark:text-slate-300"
-                  )}
-                >
-                  {idx + 1}
-                </button>
-              ))}
-
-              <button 
-                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                disabled={currentPage === totalPages}
-                className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800 disabled:opacity-50 transition-all dark:text-slate-300"
-              >
-                <span className="material-symbols-outlined text-sm leading-none">chevron_right</span>
-              </button>
-            </div>
-          </div>
+          <Pagination currentPage={currentPage} totalPages={totalPages} totalItems={filteredAllocations.length} itemsPerPage={itemsPerPage} onPageChange={setCurrentPage} itemLabel="repartos" />
         )}
       </div>
 

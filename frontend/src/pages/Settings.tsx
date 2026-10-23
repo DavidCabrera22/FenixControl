@@ -38,6 +38,52 @@ interface Partner {
   document: string;
 }
 
+// Mobile replacement for the settings tables (rendered below md)
+const MobileList = ({ isLoading, loadingText, emptyText, isEmpty, children }: {
+  isLoading: boolean;
+  loadingText: string;
+  emptyText: string;
+  isEmpty: boolean;
+  children: React.ReactNode;
+}) => (
+  <div className="md:hidden">
+    {isLoading ? (
+      <p className="px-4 py-8 text-center text-sm text-slate-500">{loadingText}</p>
+    ) : isEmpty ? (
+      <p className="px-4 py-8 text-center text-sm text-slate-500">{emptyText}</p>
+    ) : (
+      <ul className="divide-y divide-slate-100 dark:divide-slate-800">{children}</ul>
+    )}
+  </div>
+);
+
+const MobileRow = ({ icon, iconClass, title, subtitle, value, onEdit, onDelete }: {
+  icon: string;
+  iconClass: string;
+  title: string;
+  subtitle?: string;
+  value?: string;
+  onEdit: () => void;
+  onDelete: () => void;
+}) => (
+  <li className="flex items-center gap-3 pl-4 pr-2 py-3">
+    <div className={`size-10 rounded-xl flex items-center justify-center shrink-0 ${iconClass}`}>
+      <span className="material-symbols-outlined text-[20px]">{icon}</span>
+    </div>
+    <div className="min-w-0 flex-1">
+      <p className="font-semibold text-sm text-slate-800 dark:text-slate-200 truncate">{title}</p>
+      {subtitle && <p className="text-xs text-slate-500 truncate">{subtitle}</p>}
+      {value && <p className="text-sm font-mono font-bold text-slate-700 dark:text-slate-300 mt-0.5">{value}</p>}
+    </div>
+    <button onClick={onEdit} className="size-10 flex items-center justify-center rounded-xl text-slate-500 active:bg-slate-100 dark:active:bg-slate-800" aria-label="Editar">
+      <span className="material-symbols-outlined text-[20px]">edit</span>
+    </button>
+    <button onClick={onDelete} className="size-10 flex items-center justify-center rounded-xl text-red-500 active:bg-red-50 dark:active:bg-red-900/20" aria-label="Eliminar">
+      <span className="material-symbols-outlined text-[20px]">delete</span>
+    </button>
+  </li>
+);
+
 export const Settings = () => {
   const { globalSearch } = useOutletContext<{ globalSearch: string }>();
   // Active Tab: 'cuentas' | 'fuentes' | 'categorias' | 'sociedades'
@@ -265,21 +311,21 @@ export const Settings = () => {
   );
 
   return (
-    <div className="p-4 md:p-8 flex-1 overflow-y-auto w-full max-w-6xl mx-auto space-y-8">
+    <div className="md:p-8 flex-1 overflow-y-auto w-full max-w-6xl mx-auto space-y-6 md:space-y-8">
       
       {/* Header */}
       <section>
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
           <div>
-            <h2 className="text-3xl font-black text-primary dark:text-slate-100 tracking-tight">Configuración</h2>
-            <p className="text-slate-500 dark:text-slate-400 mt-1">Crea y administra los parámetros globales del sistema FÉNIX.</p>
+            <h2 className="text-2xl md:text-3xl font-black text-primary dark:text-slate-100 tracking-tight">Configuración</h2>
+            <p className="text-sm md:text-base text-slate-500 dark:text-slate-400 mt-1">Crea y administra los parámetros globales del sistema FÉNIX.</p>
           </div>
         </div>
       </section>
 
       {/* Info Banner */}
-      <div className="bg-primary/5 border border-primary/20 rounded-xl p-5 flex flex-col md:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-4 text-primary">
+      <div className="bg-primary/5 border border-primary/20 rounded-xl p-4 md:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-start md:items-center gap-4 text-primary dark:text-slate-200">
           <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
              <span className="material-symbols-outlined">info</span>
           </div>
@@ -288,13 +334,13 @@ export const Settings = () => {
             <p className="text-sm opacity-80">Completa Cuentas, Fuentes y Categorías antes de registrar cualquier movimiento financiero.</p>
           </div>
         </div>
-        <button className="px-4 py-2 text-xs font-bold uppercase tracking-widest text-primary border border-primary/30 rounded-lg hover:bg-primary hover:text-white transition-all whitespace-nowrap">
+        <button className="w-full md:w-auto px-4 py-2.5 md:py-2 text-xs font-bold uppercase tracking-widest text-primary dark:text-slate-200 border border-primary/30 rounded-lg hover:bg-primary hover:text-white transition-all whitespace-nowrap">
            Guía de Inicio
         </button>
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-slate-200 dark:border-slate-800 flex gap-8 overflow-x-auto scrollbar-hide">
+      <div className="border-b border-slate-200 dark:border-slate-800 flex gap-6 md:gap-8 overflow-x-auto scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0">
         <button 
            onClick={() => setActiveTab('cuentas')}
            className={`pb-4 px-1 text-sm font-bold border-b-2 whitespace-nowrap transition-colors ${activeTab === 'cuentas' ? 'border-primary text-primary dark:text-white' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-300'}`}
@@ -331,14 +377,14 @@ export const Settings = () => {
       <div className="space-y-6 min-h-[400px]">
          {activeTab === 'cuentas' && (
             <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
                   <h3 className="text-lg font-bold text-slate-800 dark:text-slate-200">Listado de Cuentas</h3>
                   <p className="text-sm text-slate-500">Administra tus cuentas bancarias y cajas de efectivo.</p>
                 </div>
                 <button 
                    onClick={() => { setEditingAccount(null); setShowAccountModal(true); }}
-                   className="flex items-center gap-2 bg-primary text-white px-5 py-2.5 rounded-lg font-bold text-sm shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all"
+                   className="flex items-center justify-center gap-2 bg-primary text-white px-5 py-3 sm:py-2.5 rounded-xl sm:rounded-lg font-bold text-sm shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all"
                 >
                   <span className="material-symbols-outlined text-lg">add</span>
                   Nueva Cuenta
@@ -346,7 +392,18 @@ export const Settings = () => {
               </div>
 
               <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
-                <div className="overflow-x-auto">
+                <MobileList isLoading={isAccountsLoading} loadingText="Cargando cuentas..." emptyText="No se encontraron cuentas con la búsqueda actual." isEmpty={filteredAccounts.length === 0}>
+                  {filteredAccounts.map(acc => (
+                    <MobileRow key={acc.id}
+                      icon={acc.type === 'CASH' ? 'payments' : acc.type === 'BANK' ? 'account_balance' : 'savings'}
+                      iconClass={acc.type === 'CASH' ? 'bg-amber-100 text-amber-600 dark:bg-amber-900/30' : acc.type === 'BANK' ? 'bg-blue-100 text-blue-600 dark:bg-blue-900/30' : 'bg-purple-100 text-purple-600 dark:bg-purple-900/30'}
+                      title={acc.name}
+                      subtitle={`${acc.type === 'CASH' ? 'Caja' : acc.type === 'BANK' ? 'Bancaria' : 'Bolsillo'} · Inicial ${formatCurrency(Number(acc.initialBalance))}`}
+                      value={formatCurrency(Number(acc.currentBalance))}
+                      onEdit={() => { setEditingAccount(acc); setShowAccountModal(true); }} onDelete={() => handleDeleteAccount(acc.id)} />
+                  ))}
+                </MobileList>
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
@@ -391,7 +448,7 @@ export const Settings = () => {
                               <span className="font-mono font-bold text-slate-700 dark:text-slate-300">{formatCurrency(Number(acc.currentBalance))}</span>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-right">
-                              <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <div className="flex items-center justify-end gap-2 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 transition-opacity">
                                 <button onClick={() => { setEditingAccount(acc); setShowAccountModal(true); }} className="p-2 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 transition-colors" title="Editar cuenta">
                                   <span className="material-symbols-outlined text-lg">edit</span>
                                 </button>
@@ -411,14 +468,14 @@ export const Settings = () => {
          )}
          {activeTab === 'fuentes' && (
             <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
                   <h3 className="text-lg font-bold text-slate-800 dark:text-slate-200">Listado de Fuentes</h3>
                   <p className="text-sm text-slate-500">Administra las fuentes de ingreso y gasto del sistema.</p>
                 </div>
                 <button 
                    onClick={() => { setEditingSource(null); setShowSourceModal(true); }}
-                   className="flex items-center gap-2 bg-primary text-white px-5 py-2.5 rounded-lg font-bold text-sm shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all"
+                   className="flex items-center justify-center gap-2 bg-primary text-white px-5 py-3 sm:py-2.5 rounded-xl sm:rounded-lg font-bold text-sm shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all"
                 >
                   <span className="material-symbols-outlined text-lg">add</span>
                   Nueva Fuente
@@ -426,7 +483,18 @@ export const Settings = () => {
               </div>
 
               <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
-                <div className="overflow-x-auto">
+                <MobileList isLoading={isSourcesLoading} loadingText="Cargando fuentes..." emptyText="No se encontraron fuentes con la búsqueda actual." isEmpty={filteredSources.length === 0}>
+                  {filteredSources.map(src => (
+                    <MobileRow key={src.id}
+                      icon={src.type === 'INCOME' ? 'arrow_downward' : 'arrow_upward'}
+                      iconClass={src.type === 'INCOME' ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30' : 'bg-rose-100 text-rose-600 dark:bg-rose-900/30'}
+                      title={src.name}
+                      subtitle={`${src.type === 'INCOME' ? 'Ingreso' : 'Gasto'} · ${src.partner?.name || 'Varios/No asignado'}`}
+                      value={formatCurrency(Number(src.currentBalance))}
+                      onEdit={() => { setEditingSource(src); setShowSourceModal(true); }} onDelete={() => handleDeleteSource(src.id)} />
+                  ))}
+                </MobileList>
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
@@ -471,7 +539,7 @@ export const Settings = () => {
                               <span className="font-mono font-bold text-slate-700 dark:text-slate-300">{formatCurrency(Number(src.currentBalance))}</span>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-right">
-                              <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <div className="flex items-center justify-end gap-2 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 transition-opacity">
                                 <button onClick={() => { setEditingSource(src); setShowSourceModal(true); }} className="p-2 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 transition-colors" title="Editar fuente">
                                   <span className="material-symbols-outlined text-lg">edit</span>
                                 </button>
@@ -491,14 +559,14 @@ export const Settings = () => {
          )}
          {activeTab === 'categorias' && (
             <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
                   <h3 className="text-lg font-bold text-slate-800 dark:text-slate-200">Listado de Categorías</h3>
                   <p className="text-sm text-slate-500">Agrupa tus movimientos para reportes detallados.</p>
                 </div>
                 <button 
                    onClick={() => { setEditingCategory(null); setShowCategoryModal(true); }}
-                   className="flex items-center gap-2 bg-primary text-white px-5 py-2.5 rounded-lg font-bold text-sm shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all"
+                   className="flex items-center justify-center gap-2 bg-primary text-white px-5 py-3 sm:py-2.5 rounded-xl sm:rounded-lg font-bold text-sm shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all"
                 >
                   <span className="material-symbols-outlined text-lg">add</span>
                   Nueva Categoría
@@ -506,7 +574,13 @@ export const Settings = () => {
               </div>
 
               <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
-                <div className="overflow-x-auto">
+                <MobileList isLoading={isCategoriesLoading} loadingText="Cargando categorías..." emptyText="No se encontraron categorías con la búsqueda actual." isEmpty={filteredCategories.length === 0}>
+                  {filteredCategories.map(cat => (
+                    <MobileRow key={cat.id} icon="label" iconClass="bg-purple-100 text-purple-600 dark:bg-purple-900/30" title={cat.name}
+                      onEdit={() => { setEditingCategory(cat); setShowCategoryModal(true); }} onDelete={() => handleDeleteCategory(cat.id)} />
+                  ))}
+                </MobileList>
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
@@ -535,7 +609,7 @@ export const Settings = () => {
                               </div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-right">
-                              <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <div className="flex items-center justify-end gap-2 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 transition-opacity">
                                 <button onClick={() => { setEditingCategory(cat); setShowCategoryModal(true); }} className="p-2 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 transition-colors" title="Editar categoría">
                                   <span className="material-symbols-outlined text-lg">edit</span>
                                 </button>
@@ -555,14 +629,14 @@ export const Settings = () => {
          )}
          {activeTab === 'sociedades' && (
             <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
                   <h3 className="text-lg font-bold text-slate-800 dark:text-slate-200">Listado de Sociedades</h3>
                   <p className="text-sm text-slate-500">Administra las sociedades de capital del sistema.</p>
                 </div>
                 <button 
                    onClick={() => { setEditingPartner(null); setShowPartnerModal(true); }}
-                   className="flex items-center gap-2 bg-primary text-white px-5 py-2.5 rounded-lg font-bold text-sm shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all"
+                   className="flex items-center justify-center gap-2 bg-primary text-white px-5 py-3 sm:py-2.5 rounded-xl sm:rounded-lg font-bold text-sm shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all"
                 >
                   <span className="material-symbols-outlined text-lg">add</span>
                   Nueva Sociedad
@@ -570,7 +644,13 @@ export const Settings = () => {
               </div>
 
               <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
-                <div className="overflow-x-auto">
+                <MobileList isLoading={isPartnersLoading} loadingText="Cargando sociedades..." emptyText="No se encontraron sociedades con la búsqueda actual." isEmpty={filteredPartners.length === 0}>
+                  {filteredPartners.map(part => (
+                    <MobileRow key={part.id} icon="groups" iconClass="bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300" title={part.name} subtitle={part.document}
+                      onEdit={() => { setEditingPartner(part); setShowPartnerModal(true); }} onDelete={() => handleDeletePartner(part.id)} />
+                  ))}
+                </MobileList>
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
@@ -600,7 +680,7 @@ export const Settings = () => {
                                <span className="text-sm text-slate-500 dark:text-slate-400">{part.document}</span>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-right">
-                              <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <div className="flex items-center justify-end gap-2 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 transition-opacity">
                                 <button onClick={() => { setEditingPartner(part); setShowPartnerModal(true); }} className="p-2 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 transition-colors" title="Editar sociedad">
                                   <span className="material-symbols-outlined text-lg">edit</span>
                                 </button>
@@ -620,14 +700,14 @@ export const Settings = () => {
          )}
          {activeTab === 'terceros' && (
             <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
                   <h3 className="text-lg font-bold text-slate-800 dark:text-slate-200">Listado de Terceros</h3>
                   <p className="text-sm text-slate-500">Clientes, proveedores y otras partes relacionadas en movimientos.</p>
                 </div>
                 <button
                    onClick={() => { setEditingThirdParty(null); setShowThirdPartyModal(true); }}
-                   className="flex items-center gap-2 bg-primary text-white px-5 py-2.5 rounded-lg font-bold text-sm shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all"
+                   className="flex items-center justify-center gap-2 bg-primary text-white px-5 py-3 sm:py-2.5 rounded-xl sm:rounded-lg font-bold text-sm shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all"
                 >
                   <span className="material-symbols-outlined text-lg">add</span>
                   Nuevo Tercero
@@ -635,7 +715,13 @@ export const Settings = () => {
               </div>
 
               <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
-                <div className="overflow-x-auto">
+                <MobileList isLoading={isThirdPartiesLoading} loadingText="Cargando terceros..." emptyText="No hay terceros registrados." isEmpty={thirdParties.length === 0}>
+                  {thirdParties.filter(p => !searchLower || p.name.toLowerCase().includes(searchLower)).map(part => (
+                    <MobileRow key={part.id} icon="person" iconClass="bg-orange-100 text-orange-600 dark:bg-orange-900/30" title={part.name} subtitle={part.document || '—'}
+                      onEdit={() => { setEditingThirdParty(part); setShowThirdPartyModal(true); }} onDelete={() => handleDeleteThirdParty(part.id)} />
+                  ))}
+                </MobileList>
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
@@ -664,7 +750,7 @@ export const Settings = () => {
                               <span className="text-sm text-slate-500 dark:text-slate-400">{part.document || '—'}</span>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-right">
-                              <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <div className="flex items-center justify-end gap-2 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 transition-opacity">
                                 <button onClick={() => { setEditingThirdParty(part); setShowThirdPartyModal(true); }} className="p-2 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 transition-colors" title="Editar">
                                   <span className="material-symbols-outlined text-lg">edit</span>
                                 </button>
@@ -720,8 +806,8 @@ export const Settings = () => {
       />
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
-        <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-6 pt-4">
+        <div className="bg-white dark:bg-slate-900 p-5 md:p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-3 md:gap-4">
           <div className="flex items-center justify-between">
             <h4 className="font-bold text-sm text-slate-500 uppercase tracking-widest">Fuentes Config</h4>
             <span className="material-symbols-outlined text-primary">source</span>
@@ -730,7 +816,7 @@ export const Settings = () => {
           <p className="text-xs text-slate-400 italic">Fuentes de ingreso activas</p>
           <button onClick={() => setActiveTab('fuentes')} className="w-full text-center py-2 text-primary font-bold text-sm border-t border-slate-100 dark:border-slate-800 mt-2 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">Gestionar fuentes</button>
         </div>
-        <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-4">
+        <div className="bg-white dark:bg-slate-900 p-5 md:p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-3 md:gap-4">
           <div className="flex items-center justify-between">
             <h4 className="font-bold text-sm text-slate-500 uppercase tracking-widest">Categorías</h4>
             <span className="material-symbols-outlined text-primary">category</span>
@@ -739,7 +825,7 @@ export const Settings = () => {
           <p className="text-xs text-slate-400 italic">Categorías de gasto e ingreso</p>
           <button onClick={() => setActiveTab('categorias')} className="w-full text-center py-2 text-primary font-bold text-sm border-t border-slate-100 dark:border-slate-800 mt-2 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">Gestionar categorías</button>
         </div>
-        <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-4">
+        <div className="bg-white dark:bg-slate-900 p-5 md:p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-3 md:gap-4">
           <div className="flex items-center justify-between">
             <h4 className="font-bold text-sm text-slate-500 uppercase tracking-widest">Sociedades</h4>
             <span className="material-symbols-outlined text-primary">groups</span>

@@ -8,11 +8,36 @@
   --color-background-dark: #191121;
   --font-display: "Inter", sans-serif;
   --breakpoint-xs: 400px;
+  --animate-sheet-up: sheet-up 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+
+  @keyframes sheet-up {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
 }
 
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     @apply font-display antialiased;
+    overscroll-behavior-y: none;
+  }
+
+  button, a, label, select, [role="button"] {
+    touch-action: manipulation;
+  }
+}
+
+/* iOS Safari hace zoom al enfocar campos con fuente < 16px. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not(.text-lg):not(.text-xl),
+  select,
+  textarea {
+    font-size: 16px;
   }
 }
 
@@ -23,4 +48,15 @@
 
 .glass-card {
   @apply bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-sm rounded-2xl;
+}
+
+.scrollbar-hide {
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
 }

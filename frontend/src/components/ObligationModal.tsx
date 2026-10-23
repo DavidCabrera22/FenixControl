@@ -107,11 +107,11 @@ export const ObligationModal = ({ isOpen, onClose, onSaved, initialData }: Oblig
   const partnerOptions = partners.map(p => ({ value: p.id, label: p.name }));
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <div className="fixed inset-0 m-0 z-[100] flex items-end sm:items-center justify-center sm:p-4">
       <div className="absolute inset-0 bg-slate-900/50 dark:bg-background-dark/80 backdrop-blur-sm transition-opacity" onClick={onClose}></div>
       
-      <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in zoom-in-95 duration-200">
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 px-6 py-4">
+      <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto overscroll-contain animate-sheet-up sm:animate-none">
+        <div className="sticky top-0 z-10 bg-white dark:bg-slate-900 flex items-center justify-between border-b border-slate-100 dark:border-slate-800 px-5 sm:px-6 py-4">
           <div className="flex items-center gap-3 text-primary dark:text-white">
             <span className="material-symbols-outlined">{initialData ? 'edit' : 'add_circle'}</span>
             <h2 className="text-lg font-bold tracking-tight">{initialData ? 'Editar Obligación' : 'Nueva Obligación'}</h2>
@@ -121,7 +121,7 @@ export const ObligationModal = ({ isOpen, onClose, onSaved, initialData }: Oblig
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto max-h-[80vh]">
+        <form onSubmit={handleSubmit} className="p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
             {/* Nombre */}
@@ -181,11 +181,11 @@ export const ObligationModal = ({ isOpen, onClose, onSaved, initialData }: Oblig
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3 mt-8 pt-6 border-t border-slate-100 dark:border-slate-800">
-            <button type="button" onClick={onClose} className="px-6 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 mt-8 pt-6 border-t border-slate-100 dark:border-slate-800">
+            <button type="button" onClick={onClose} className="w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
               Cancelar
             </button>
-            <button type="submit" disabled={isSubmitting} className="px-6 py-2.5 rounded-xl bg-primary text-white text-sm font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all active:scale-95 disabled:opacity-70 disabled:pointer-events-none">
+            <button type="submit" disabled={isSubmitting} className="w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-xl bg-primary text-white text-sm font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all active:scale-95 disabled:opacity-70 disabled:pointer-events-none">
               {isSubmitting ? 'Guardando...' : 'Guardar Obligación'}
             </button>
           </div>

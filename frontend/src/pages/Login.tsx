@@ -37,8 +37,8 @@ export const Login = () => {
   };
 
   return (
-    <div className="bg-background-light dark:bg-background-dark min-h-screen flex items-center justify-center p-4">
-      <div className="max-w-5xl w-full bg-white dark:bg-slate-900 rounded-xl shadow-2xl overflow-hidden flex flex-col md:flex-row min-h-[600px] animate-in fade-in duration-500">
+    <div className="bg-background-light dark:bg-background-dark min-h-dvh flex items-center justify-center p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="max-w-5xl w-full bg-white dark:bg-slate-900 rounded-xl shadow-2xl overflow-hidden flex flex-col md:flex-row md:min-h-[600px] animate-in fade-in duration-500">
         
         {/* Left Side: Image/Branding (Visible on MD and up) */}
         <div className="hidden md:flex md:w-1/2 bg-primary relative overflow-hidden items-center justify-center p-12">
@@ -59,14 +59,14 @@ export const Login = () => {
         </div>
 
         {/* Right Side: Login Form */}
-        <div className="w-full md:w-1/2 p-8 lg:p-16 flex flex-col justify-center relative">
+        <div className="w-full md:w-1/2 p-6 sm:p-8 lg:p-16 flex flex-col justify-center relative">
           
-          <div className="mb-10 text-center md:text-left">
+          <div className="mb-8 md:mb-10 text-center md:text-left">
             <div className="flex items-center gap-2 mb-6 justify-center md:justify-start">
               <span className="material-symbols-outlined text-primary text-3xl">payments</span>
               <span className="text-primary font-bold text-xl tracking-tight">FÉNIX</span>
             </div>
-            <h1 className="text-slate-900 dark:text-slate-100 text-3xl font-bold leading-tight mb-2">Bienvenido de nuevo</h1>
+            <h1 className="text-slate-900 dark:text-slate-100 text-2xl sm:text-3xl font-bold leading-tight mb-2">Bienvenido de nuevo</h1>
             <p className="text-slate-500 dark:text-slate-400 text-base">Ingresa tus credenciales para acceder al sistema</p>
           </div>
 
@@ -133,7 +133,7 @@ export const Login = () => {
           </form>
 
           {/* Footer */}
-          <div className="mt-12 pt-8 border-t border-slate-100 dark:border-slate-800 text-center">
+          <div className="mt-8 md:mt-12 pt-6 md:pt-8 border-t border-slate-100 dark:border-slate-800 text-center">
             <p className="text-sm text-slate-500 dark:text-slate-400">
               ¿No tienes una cuenta? <br className="md:hidden" />
               <button className="text-primary font-semibold hover:underline">Contacta al administrador</button>

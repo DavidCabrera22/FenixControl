@@ -154,22 +154,22 @@ export const TransactionReportModal = ({ isOpen, onClose }: TransactionReportMod
 
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <div className="fixed inset-0 m-0 z-[100] flex items-end sm:items-center justify-center sm:p-4">
       <div className="absolute inset-0 bg-slate-900/50 dark:bg-background-dark/80 backdrop-blur-sm" onClick={onClose} />
 
-      <div className={`relative w-full ${step === 'preview' ? 'max-w-7xl' : 'max-w-5xl'} max-h-[92vh] bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col animate-in zoom-in-95 duration-200`}>
+      <div className={`relative w-full ${step === 'preview' ? 'max-w-7xl' : 'max-w-5xl'} max-h-[94dvh] sm:max-h-[92vh] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col animate-sheet-up sm:animate-none`}>
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 px-6 py-4 shrink-0">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-b border-slate-100 dark:border-slate-800 px-4 sm:px-6 py-3 sm:py-4 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             {step === 'preview' && (
               <button aria-label="Volver a los filtros" onClick={() => setStep('filters')} className="p-1.5 text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">
                 <span className="material-symbols-outlined text-xl">arrow_back</span>
               </button>
             )}
-            <div className="flex items-center gap-3 text-primary dark:text-white">
+            <div className="flex items-center gap-2 sm:gap-3 text-primary dark:text-white min-w-0">
               <span className="material-symbols-outlined">{step === 'filters' ? 'tune' : 'description'}</span>
-              <h2 className="text-lg font-bold tracking-tight">
-                {step === 'filters' ? 'Configurar Reporte' : 'Vista Previa del Reporte'}
+              <h2 className="text-base sm:text-lg font-bold tracking-tight truncate">
+                {step === 'filters' ? 'Configurar Reporte' : <>Vista Previa<span className="hidden sm:inline"> del Reporte</span></>}
               </h2>
             </div>
           </div>
@@ -178,10 +178,10 @@ export const TransactionReportModal = ({ isOpen, onClose }: TransactionReportMod
               <button
                 onClick={handleExportPDF}
                 disabled={isExporting}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white text-sm font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all disabled:opacity-70"
+                className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl bg-primary text-white text-sm font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all disabled:opacity-70"
               >
                 <span className="material-symbols-outlined text-lg">{isExporting ? 'progress_activity' : 'picture_as_pdf'}</span>
-                {isExporting ? 'Exportando...' : 'Descargar PDF'}
+                {isExporting ? 'Exportando...' : <><span className="hidden sm:inline">Descargar </span>PDF</>}
               </button>
             )}
             <button aria-label="Cerrar reporte" onClick={onClose} className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors">
@@ -193,20 +193,20 @@ export const TransactionReportModal = ({ isOpen, onClose }: TransactionReportMod
         {/* Content */}
         <div className="flex-1 overflow-y-auto">
           {step === 'filters' && (
-            <div className="p-6 space-y-8">
+            <div className="p-4 sm:p-6 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-6 space-y-6 sm:space-y-8">
               {/* Step indicator */}
-              <div className="flex items-center gap-3 text-sm">
+              <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
                 <div className="flex items-center gap-2 text-primary font-bold">
                   <span className="size-6 rounded-full bg-primary text-white flex items-center justify-center text-xs font-black">1</span>
                   Filtros
                 </div>
                 <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
-                <div className="flex items-center gap-2 text-slate-400 font-medium">
+                <div className="flex items-center gap-2 text-slate-400 font-medium shrink-0">
                   <span className="size-6 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-500 flex items-center justify-center text-xs font-bold">2</span>
-                  Tipo de Reporte
+                  <span className="hidden sm:inline">Tipo de Reporte</span><span className="sm:hidden">Tipo</span>
                 </div>
                 <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
-                <div className="flex items-center gap-2 text-slate-400 font-medium">
+                <div className="flex items-center gap-2 text-slate-400 font-medium shrink-0">
                   <span className="size-6 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-500 flex items-center justify-center text-xs font-bold">3</span>
                   Generar
                 </div>
@@ -294,7 +294,7 @@ export const TransactionReportModal = ({ isOpen, onClose }: TransactionReportMod
                       type="button"
                       onClick={() => setReportType('detailed')}
                       className={clsx(
-                        "relative p-4 rounded-xl border-2 text-left transition-all",
+                        "relative p-3 sm:p-4 rounded-xl border-2 text-left transition-all",
                         reportType === 'detailed'
                           ? "border-primary bg-primary/5 dark:bg-primary/10 shadow-sm"
                           : "border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600"
@@ -311,7 +311,7 @@ export const TransactionReportModal = ({ isOpen, onClose }: TransactionReportMod
                       type="button"
                       onClick={() => setReportType('summary')}
                       className={clsx(
-                        "relative p-4 rounded-xl border-2 text-left transition-all",
+                        "relative p-3 sm:p-4 rounded-xl border-2 text-left transition-all",
                         reportType === 'summary'
                           ? "border-primary bg-primary/5 dark:bg-primary/10 shadow-sm"
                           : "border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600"
@@ -332,15 +332,15 @@ export const TransactionReportModal = ({ isOpen, onClose }: TransactionReportMod
               {dateFrom && dateTo && dateFrom > dateTo && <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">La fecha inicial debe ser anterior o igual a la fecha final.</p>}
 
               {/* Actions */}
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
-                <button type="button" onClick={onClose} className="px-6 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+              <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+                <button type="button" onClick={onClose} className="w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
                   Cancelar
                 </button>
                 <button
                   type="button"
                   onClick={handleGenerate}
                   disabled={isLoading || loadFailed || !!(dateFrom && dateTo && dateFrom > dateTo)}
-                  className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary text-white text-sm font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all disabled:opacity-70"
+                  className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 sm:py-2.5 rounded-xl bg-primary text-white text-sm font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all disabled:opacity-70"
                 >
                   <span className="material-symbols-outlined text-lg">play_arrow</span>
                   {isLoading ? 'Cargando movimientos...' : 'Generar Reporte'}
@@ -350,7 +350,7 @@ export const TransactionReportModal = ({ isOpen, onClose }: TransactionReportMod
           )}
 
           {step === 'preview' && (
-            <div className="bg-slate-100 dark:bg-slate-950 p-3 sm:p-5">
+            <div className="bg-slate-100 dark:bg-slate-950 p-3 sm:p-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-5">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <div>
                   <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
@@ -360,17 +360,39 @@ export const TransactionReportModal = ({ isOpen, onClose }: TransactionReportMod
                     {filteredData.length} movimientos · {reportType === 'detailed' ? 'A4 horizontal' : 'A4 vertical'} · Valores en COP
                   </p>
                 </div>
-                <a href={reportUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary dark:text-teal-300 hover:underline">
+                <a href={reportUrl} target="_blank" rel="noopener noreferrer" className="hidden md:inline-flex items-center gap-1.5 text-sm font-semibold text-primary dark:text-teal-300 hover:underline">
                   Abrir en otra pestaña
                   <span className="material-symbols-outlined text-base">open_in_new</span>
                 </a>
               </div>
+              {/* Mobile browsers don't render PDFs inside iframes: offer open/download actions instead */}
+              <div className="md:hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 text-center">
+                <div className="mx-auto mb-3 size-14 rounded-2xl bg-primary/10 text-primary dark:text-slate-200 flex items-center justify-center">
+                  <span className="material-symbols-outlined text-3xl">picture_as_pdf</span>
+                </div>
+                <p className="text-sm font-bold text-slate-800 dark:text-slate-100">Tu reporte está listo</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">Ábrelo para verlo en pantalla completa o descárgalo en tu celular.</p>
+                <div className="grid gap-3">
+                  <a href={reportUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-200 active:bg-slate-50 dark:active:bg-slate-800">
+                    <span className="material-symbols-outlined text-lg">open_in_new</span>
+                    Abrir PDF
+                  </a>
+                  <button
+                    onClick={handleExportPDF}
+                    disabled={isExporting}
+                    className="flex items-center justify-center gap-2 py-3 rounded-xl bg-primary text-white text-sm font-bold shadow-lg shadow-primary/20 disabled:opacity-70"
+                  >
+                    <span className="material-symbols-outlined text-lg">{isExporting ? 'progress_activity' : 'download'}</span>
+                    {isExporting ? 'Exportando...' : 'Descargar PDF'}
+                  </button>
+                </div>
+              </div>
               <iframe
                 src={`${reportUrl}#toolbar=1&navpanes=0&view=FitH`}
                 title="Vista previa del reporte de movimientos en PDF"
-                className="w-full h-[65vh] min-h-[360px] rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700"
+                className="hidden md:block w-full h-[65vh] min-h-[360px] rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700"
               />
-              <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+              <p className="hidden md:block mt-3 text-xs text-slate-500 dark:text-slate-400">
                 Esta vista muestra el PDF que se descargará. Si tu navegador no muestra la vista previa, abre el reporte en otra pestaña o descárgalo.
               </p>
             </div>

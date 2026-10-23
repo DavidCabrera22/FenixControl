@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { formatCurrency } from '../lib/utils';
 import { clsx } from 'clsx';
 import { TransactionViewModal } from '../components/TransactionViewModal';
+import { Pagination } from '../components/Pagination';
 
 interface Transaction {
   id: string;
@@ -87,26 +88,26 @@ export const ObligationMovements = () => {
   );
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 md:p-8">
+    <div className="flex-1 overflow-y-auto md:p-8">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 md:mb-8">
         <div>
           <div className="flex items-center gap-3 mb-1">
             <button 
               onClick={() => navigate('/obligations')} 
-              className="text-slate-400 hover:text-primary transition-colors flex items-center justify-center p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="text-slate-400 hover:text-primary transition-colors flex items-center justify-center shrink-0 size-9 -ml-2 sm:ml-0 sm:size-auto sm:p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               <span className="material-symbols-outlined text-xl">arrow_back</span>
             </button>
-            <h2 className="text-2xl md:text-3xl font-black text-primary dark:text-slate-100 tracking-tight">Movimientos de Obligaciones</h2>
+            <h2 className="text-xl sm:text-2xl md:text-3xl leading-tight font-black text-primary dark:text-slate-100 tracking-tight">Movimientos de Obligaciones</h2>
           </div>
-          <p className="text-sm md:text-base text-slate-500 dark:text-slate-400 ml-9">Historial detallado de los abonos y pagos realizados</p>
+          <p className="text-sm md:text-base text-slate-500 dark:text-slate-400 ml-0 sm:ml-9 mt-1 sm:mt-0">Historial detallado de los abonos y pagos realizados</p>
         </div>
       </div>
 
       {/* Bar: Search */}
-      <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm mb-6 flex flex-wrap gap-4 items-center justify-between">
-        <div className="relative flex-1 max-w-md">
+      <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm mb-6 flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-4 sm:items-center justify-between">
+        <div className="relative flex-1 min-w-0 w-full sm:max-w-md">
           <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">search</span>
           <input
             type="text"
@@ -116,11 +117,11 @@ export const ObligationMovements = () => {
             className="w-full bg-slate-50 dark:bg-slate-800 border-none rounded-xl text-sm py-2.5 pl-12 pr-4 focus:ring-2 focus:ring-primary/20 text-slate-700 dark:text-slate-300 transition-all outline-none"
           />
         </div>
-        <div className="relative">
+        <div className="relative w-full sm:w-auto">
           <select
             value={filterPartner}
             onChange={(e) => { setFilterPartner(e.target.value); setCurrentPage(1); }}
-            className="appearance-none bg-slate-50 dark:bg-slate-800 border-none rounded-xl text-sm py-2.5 pl-4 pr-10 focus:ring-2 focus:ring-primary/20 text-slate-700 dark:text-slate-300 transition-all outline-none cursor-pointer font-medium"
+            className="w-full sm:w-auto appearance-none bg-slate-50 dark:bg-slate-800 border-none rounded-xl text-sm py-2.5 pl-4 pr-10 focus:ring-2 focus:ring-primary/20 text-slate-700 dark:text-slate-300 transition-all outline-none cursor-pointer font-medium"
           >
             <option value="">Todas las sociedades</option>
             {uniquePartners.map((name) => (
@@ -132,8 +133,45 @@ export const ObligationMovements = () => {
       </div>
 
       {/* Data Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col min-h-[500px]">
-        <div className="overflow-x-auto flex-1">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col md:min-h-[500px]">
+        {/* Mobile: card list */}
+        <div className="md:hidden flex-1">
+          {isLoading ? (
+            <div className="px-6 py-20 text-center text-slate-500">
+              <span className="material-symbols-outlined animate-spin text-4xl mb-2 text-primary opacity-50">progress_activity</span>
+              <p className="font-medium text-sm">Cargando movimientos...</p>
+            </div>
+          ) : paginatedMovements.length === 0 ? (
+            <div className="px-6 py-20 text-center text-slate-500">
+              <span className="material-symbols-outlined text-4xl mb-2 opacity-50">receipt_long</span>
+              <p className="font-medium text-sm">No se encontraron movimientos</p>
+            </div>
+          ) : (
+            <ul className="divide-y divide-slate-100 dark:divide-slate-800/80">
+              {paginatedMovements.map((tx) => (
+                <li key={tx.id} className="p-4 flex items-center gap-3 active:bg-slate-50 dark:active:bg-slate-800/40 transition-colors" onClick={() => handleViewDetails(tx)}>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold text-slate-900 dark:text-slate-100 line-clamp-2">{tx.description}</p>
+                    <p className="text-xs text-slate-500 mt-0.5 truncate">
+                      {new Date(tx.date).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })}
+                      {' · '}{tx.accountTo?.name || tx.accountFrom?.name || 'Movimiento'}
+                    </p>
+                    {(tx.partner?.name || tx.thirdPartyName) && (
+                      <p className="text-xs text-slate-500 truncate">
+                        {[tx.partner?.name, tx.thirdPartyName].filter(Boolean).join(' · ')}
+                      </p>
+                    )}
+                  </div>
+                  <p className="text-sm font-black text-slate-900 dark:text-slate-100 whitespace-nowrap">{formatCurrency(Number(tx.amount))}</p>
+                  <span className="material-symbols-outlined text-slate-300 dark:text-slate-600 text-lg -mr-1">chevron_right</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {/* Desktop: table */}
+        <div className="hidden md:block overflow-x-auto flex-1">
           <table className="w-full text-left border-collapse min-w-[700px]">
             <thead>
               <tr className="bg-slate-50/50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
@@ -191,7 +229,7 @@ export const ObligationMovements = () => {
                       </span>
                     </td>
                     <td className="px-6 py-4 text-right">
-                       <button onClick={() => handleViewDetails(tx)} className="size-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 hover:text-primary transition-colors inline-flex items-center justify-center opacity-0 group-hover:opacity-100" title="Ver Detalles">
+                       <button onClick={() => handleViewDetails(tx)} className="size-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 hover:text-primary transition-colors inline-flex items-center justify-center pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100" title="Ver Detalles">
                           <span className="material-symbols-outlined text-[18px]">visibility</span>
                        </button>
                     </td>
@@ -202,44 +240,9 @@ export const ObligationMovements = () => {
           </table>
         </div>
 
-        {/* Pagination Footer */}
         {!isLoading && filteredMovements.length > 0 && (
-          <div className="px-6 py-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between bg-slate-50/30 dark:bg-slate-900/50 mt-auto">
-            <span className="text-sm font-medium text-slate-500">
-              Mostrando {Math.min((currentPage - 1) * itemsPerPage + 1, filteredMovements.length)} a {Math.min(currentPage * itemsPerPage, filteredMovements.length)} de <strong className="text-slate-900 dark:text-white font-bold">{filteredMovements.length}</strong>
-            </span>
-            <div className="flex items-center gap-1.5">
-              <button 
-                onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-                disabled={currentPage === 1}
-                className="size-8 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 text-slate-600 dark:text-slate-300 transition-colors"
-               >
-                <span className="material-symbols-outlined text-lg">chevron_left</span>
-              </button>
-              
-              {Array.from({ length: totalPages }).map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setCurrentPage(i + 1)}
-                  className={clsx(
-                    "size-8 flex items-center justify-center rounded-lg text-sm font-black transition-all",
-                    currentPage === i + 1 
-                      ? "bg-primary text-white shadow-md shadow-primary/20 scale-105" 
-                      : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold"
-                  )}
-                >
-                  {i + 1}
-                </button>
-              ))}
-
-              <button 
-                onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
-                disabled={currentPage === totalPages}
-                className="size-8 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 text-slate-600 dark:text-slate-300 transition-colors"
-              >
-                <span className="material-symbols-outlined text-lg">chevron_right</span>
-              </button>
-            </div>
+          <div className="mt-auto">
+            <Pagination currentPage={currentPage} totalPages={totalPages} totalItems={filteredMovements.length} itemsPerPage={itemsPerPage} onPageChange={setCurrentPage} itemLabel="movimientos" />
           </div>
         )}
       </div>

@@ -63,6 +63,45 @@ interface Obligation {
 
 type PopulatedTransaction = Transaction;
 
+interface MobileStatItem {
+  key: string;
+  title: string;
+  subtitle?: string;
+  badge?: React.ReactNode;
+  stats: { label: string; value: string; className?: string }[];
+}
+
+// Mobile replacement for the 3-value report tables (rendered below md)
+const MobileStatList = ({ items, emptyText = 'Sin datos para el filtro seleccionado' }: { items: MobileStatItem[]; emptyText?: string }) => (
+  <div className="md:hidden">
+    {items.length === 0 ? (
+      <p className="px-4 py-8 text-center text-sm text-slate-500">{emptyText}</p>
+    ) : (
+      <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+        {items.map(item => (
+          <li key={item.key} className="px-4 py-3">
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-slate-800 dark:text-slate-200 truncate">{item.title}</p>
+                {item.subtitle && <p className="text-xs text-slate-500 truncate">{item.subtitle}</p>}
+              </div>
+              {item.badge}
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {item.stats.map(stat => (
+                <div key={stat.label} className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{stat.label}</p>
+                  <p className={clsx('text-xs font-bold truncate', stat.className ?? 'text-slate-700 dark:text-slate-300')} title={stat.value}>{stat.value}</p>
+                </div>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+);
+
 export const Reports = () => {
   const { globalSearch } = useOutletContext<{ globalSearch: string }>();
   
@@ -293,37 +332,37 @@ export const Reports = () => {
   }
 
   return (
-    <div className="p-4 md:p-8 flex-1 overflow-y-auto" ref={reportRef}>
+    <div className="md:p-8 flex-1 overflow-y-auto" ref={reportRef}>
       {/* Page Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-end justify-between gap-4 mb-6 md:mb-8">
         <div>
-          <h2 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Reportes</h2>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">Balance general y análisis por fechas</p>
+          <h2 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight">Reportes</h2>
+          <p className="text-sm md:text-base text-slate-500 dark:text-slate-400 mt-1">Balance general y análisis por fechas</p>
         </div>
-        <div className="flex gap-3 data-html2canvas-ignore">
-          <button className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 transition-colors shadow-sm">
+        <div className="grid grid-cols-2 sm:flex gap-3 data-html2canvas-ignore">
+          <button className="flex items-center justify-center gap-2 px-4 py-3 sm:py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 transition-colors shadow-sm">
             <span className="material-symbols-outlined text-lg">download</span>
             Exportar
             <span className="material-symbols-outlined text-lg">expand_more</span>
           </button>
           <button 
             onClick={handleDownloadPDF}
-            className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg text-sm font-semibold hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20"
+            className="flex items-center justify-center gap-2 px-4 py-3 sm:py-2 bg-primary text-white rounded-lg text-sm font-semibold hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20"
           >
             <span className="material-symbols-outlined text-lg">save</span>
-            Guardar reporte
+            Guardar<span className="hidden sm:inline"> reporte</span>
           </button>
         </div>
       </div>
 
       {/* Filters Bar */}
-      <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center gap-4 mb-8">
-        <div className="flex flex-col gap-1.5">
+      <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm grid grid-cols-2 gap-3 md:flex md:flex-wrap md:items-center md:gap-4 mb-6 md:mb-8">
+        <div className="flex flex-col gap-1.5 min-w-0">
           <span className="text-[10px] font-bold text-slate-400 uppercase px-1">Rango de fechas</span>
           <select 
              value={dateRange}
              onChange={(e) => setDateRange(e.target.value)}
-             className="px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-lg text-sm font-medium border border-transparent hover:border-slate-200 transition-all text-slate-700 dark:text-slate-300 outline-none"
+             className="w-full md:w-auto px-3 py-2.5 md:py-2 bg-slate-100 dark:bg-slate-800 rounded-lg text-sm font-medium border border-transparent hover:border-slate-200 transition-all text-slate-700 dark:text-slate-300 outline-none"
           >
             <option value="ALL">Todo el Historial</option>
             <option value="THIS_YEAR">Este Año</option>
@@ -331,43 +370,43 @@ export const Reports = () => {
           </select>
         </div>
         
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1.5 min-w-0">
           <span className="text-[10px] font-bold text-slate-400 uppercase px-1">Fuente</span>
           <select 
              value={selectedSource}
              onChange={(e) => setSelectedSource(e.target.value)}
-             className="px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-lg text-sm font-medium border border-transparent hover:border-slate-200 transition-all text-slate-700 dark:text-slate-300 outline-none"
+             className="w-full md:w-auto px-3 py-2.5 md:py-2 bg-slate-100 dark:bg-slate-800 rounded-lg text-sm font-medium border border-transparent hover:border-slate-200 transition-all text-slate-700 dark:text-slate-300 outline-none"
           >
             <option value="ALL">Todas</option>
             {sources.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select>
         </div>
 
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1.5 min-w-0">
           <span className="text-[10px] font-bold text-slate-400 uppercase px-1">Cuenta</span>
           <select 
              value={selectedAccount}
              onChange={(e) => setSelectedAccount(e.target.value)}
-             className="px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-lg text-sm font-medium border border-transparent hover:border-slate-200 transition-all text-slate-700 dark:text-slate-300 outline-none"
+             className="w-full md:w-auto px-3 py-2.5 md:py-2 bg-slate-100 dark:bg-slate-800 rounded-lg text-sm font-medium border border-transparent hover:border-slate-200 transition-all text-slate-700 dark:text-slate-300 outline-none"
           >
             <option value="ALL">Todas</option>
             {accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
         </div>
 
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1.5 min-w-0">
            <span className="text-[10px] font-bold text-slate-400 uppercase px-1">Sociedad</span>
            <select 
              value={selectedPartner}
              onChange={(e) => setSelectedPartner(e.target.value)}
-             className="px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-lg text-sm font-medium border border-transparent hover:border-slate-200 transition-all text-slate-700 dark:text-slate-300 outline-none"
+             className="w-full md:w-auto px-3 py-2.5 md:py-2 bg-slate-100 dark:bg-slate-800 rounded-lg text-sm font-medium border border-transparent hover:border-slate-200 transition-all text-slate-700 dark:text-slate-300 outline-none"
           >
             <option value="ALL">Todos</option>
             {partners.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
         </div>
         
-        <div className="ml-auto flex gap-2 self-end data-html2canvas-ignore">
+        <div className="col-span-2 md:ml-auto flex gap-2 md:self-end data-html2canvas-ignore">
           <button 
              onClick={() => {
                 setDateRange('ALL');
@@ -375,7 +414,7 @@ export const Reports = () => {
                 setSelectedAccount('ALL');
                 setSelectedPartner('ALL');
              }} 
-             className="px-4 py-2 text-sm font-bold text-primary dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+             className="w-full md:w-auto px-4 py-2.5 md:py-2 text-sm font-bold text-primary dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
           >
              Limpiar
           </button>
@@ -383,59 +422,59 @@ export const Reports = () => {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-8">
+      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 md:gap-4 mb-6 md:mb-8">
         {/* Ingresos */}
-        <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div className="bg-white dark:bg-slate-900 p-4 md:p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm min-w-0">
           <div className="flex justify-between items-start mb-2">
             <span className="material-symbols-outlined text-emerald-500 bg-emerald-50 dark:bg-emerald-500/10 p-2 rounded-lg">arrow_downward</span>
           </div>
           <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase">Ingresos</p>
-          <p className="text-2xl font-bold text-slate-900 dark:text-white truncate" title={formatCurrency(kpis.ingresos)}>{formatCurrency(kpis.ingresos)}</p>
+          <p className="text-base sm:text-xl md:text-2xl font-bold text-slate-900 dark:text-white truncate" title={formatCurrency(kpis.ingresos)}>{formatCurrency(kpis.ingresos)}</p>
         </div>
         {/* Gastos */}
-        <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div className="bg-white dark:bg-slate-900 p-4 md:p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm min-w-0">
           <div className="flex justify-between items-start mb-2">
             <span className="material-symbols-outlined text-rose-500 bg-rose-50 dark:bg-rose-500/10 p-2 rounded-lg">arrow_upward</span>
           </div>
           <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase">Gastos</p>
-          <p className="text-2xl font-bold text-slate-900 dark:text-white truncate" title={formatCurrency(kpis.gastos)}>{formatCurrency(kpis.gastos)}</p>
+          <p className="text-base sm:text-xl md:text-2xl font-bold text-slate-900 dark:text-white truncate" title={formatCurrency(kpis.gastos)}>{formatCurrency(kpis.gastos)}</p>
         </div>
         {/* Neto */}
-        <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm border-l-4 border-l-primary">
+        <div className="bg-white dark:bg-slate-900 p-4 md:p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm min-w-0 border-l-4 border-l-primary">
           <div className="flex justify-between items-start mb-2">
             <span className="material-symbols-outlined text-primary bg-primary/5 p-2 rounded-lg">balance</span>
           </div>
           <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase">Neto</p>
-          <p className="text-2xl font-bold text-slate-900 dark:text-white truncate" title={formatCurrency(kpis.neto)}>{formatCurrency(kpis.neto)}</p>
+          <p className="text-base sm:text-xl md:text-2xl font-bold text-slate-900 dark:text-white truncate" title={formatCurrency(kpis.neto)}>{formatCurrency(kpis.neto)}</p>
         </div>
         {/* Transferencias */}
-        <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div className="bg-white dark:bg-slate-900 p-4 md:p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm min-w-0">
           <div className="flex justify-between items-start mb-2">
             <span className="material-symbols-outlined text-blue-500 bg-blue-50 dark:bg-blue-500/10 p-2 rounded-lg">swap_horiz</span>
           </div>
           <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase">Repartos / Transf.</p>
-          <p className="text-2xl font-bold text-slate-900 dark:text-white truncate" title={formatCurrency(kpis.transferencias)}>{formatCurrency(kpis.transferencias)}</p>
+          <p className="text-base sm:text-xl md:text-2xl font-bold text-slate-900 dark:text-white truncate" title={formatCurrency(kpis.transferencias)}>{formatCurrency(kpis.transferencias)}</p>
         </div>
         {/* Saldo Final */}
-        <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div className="bg-white dark:bg-slate-900 p-4 md:p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm min-w-0">
           <div className="flex justify-between items-start mb-2">
             <span className="material-symbols-outlined text-indigo-500 bg-indigo-50 dark:bg-indigo-500/10 p-2 rounded-lg">account_balance</span>
           </div>
           <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase">Saldo Final</p>
-          <p className="text-2xl font-bold text-slate-900 dark:text-white truncate" title={formatCurrency(kpis.saldoFinal)}>{formatCurrency(kpis.saldoFinal)}</p>
+          <p className="text-base sm:text-xl md:text-2xl font-bold text-slate-900 dark:text-white truncate" title={formatCurrency(kpis.saldoFinal)}>{formatCurrency(kpis.saldoFinal)}</p>
         </div>
         {/* Deuda Pendiente */}
-        <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div className="bg-white dark:bg-slate-900 p-4 md:p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm min-w-0">
           <div className="flex justify-between items-start mb-2">
             <span className="material-symbols-outlined text-amber-500 bg-amber-50 dark:bg-amber-500/10 p-2 rounded-lg">pending_actions</span>
           </div>
           <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase">Deuda Pendiente</p>
-          <p className="text-2xl font-bold text-slate-900 dark:text-white truncate" title={formatCurrency(kpis.deudaPendiente)}>{formatCurrency(kpis.deudaPendiente)}</p>
+          <p className="text-base sm:text-xl md:text-2xl font-bold text-slate-900 dark:text-white truncate" title={formatCurrency(kpis.deudaPendiente)}>{formatCurrency(kpis.deudaPendiente)}</p>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-slate-200 dark:border-slate-800 mb-6 flex gap-8 overflow-x-auto scrollbar-hide">
+      <div className="border-b border-slate-200 dark:border-slate-800 mb-6 flex gap-6 md:gap-8 overflow-x-auto scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0">
         {[
           { id: 'general', label: 'General' },
           { id: 'fuente', label: 'Por Fuente' },
@@ -465,11 +504,11 @@ export const Reports = () => {
         {/* Middle Column (Chart and Tables) */}
         <div className="lg:col-span-2 space-y-6">
           {/* Chart Section */}
-          <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div className="bg-white dark:bg-slate-900 p-4 md:p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-lg font-bold text-slate-800 dark:text-white">Flujo del período</h3>
             </div>
-            <div className="h-64 w-full">
+            <div className="h-56 md:h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={monthlyData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#334155" opacity={0.2} />
@@ -496,7 +535,7 @@ export const Reports = () => {
           {/* Top Tables */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Top 5 Ingresos */}
-            <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div className="bg-white dark:bg-slate-900 p-4 md:p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
               <h4 className="text-sm font-bold text-slate-800 dark:text-white mb-4 uppercase tracking-wider">Top 5 Ingresos</h4>
               <div className="space-y-3">
                 {topIngresos.length === 0 ? (
@@ -504,7 +543,7 @@ export const Reports = () => {
                 ) : (
                   topIngresos.map(tx => (
                     <div key={tx.id} className="flex items-center justify-between text-sm py-1 border-b border-slate-50 dark:border-slate-800 last:border-0">
-                      <span className="font-medium text-slate-700 dark:text-slate-300 truncate max-w-[150px]" title={tx.description}>{tx.description || 'Ingreso sin nombre'}</span>
+                      <span className="font-medium text-slate-700 dark:text-slate-300 truncate min-w-0 flex-1 md:flex-none md:max-w-[150px]" title={tx.description}>{tx.description || 'Ingreso sin nombre'}</span>
                       <span className="font-bold text-emerald-600">{formatCurrency(Number(tx.amount))}</span>
                     </div>
                   ))
@@ -513,7 +552,7 @@ export const Reports = () => {
             </div>
 
             {/* Top 5 Gastos */}
-            <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div className="bg-white dark:bg-slate-900 p-4 md:p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
               <h4 className="text-sm font-bold text-slate-800 dark:text-white mb-4 uppercase tracking-wider">Top 5 Gastos</h4>
               <div className="space-y-3">
                 {topGastos.length === 0 ? (
@@ -521,7 +560,7 @@ export const Reports = () => {
                 ) : (
                   topGastos.map(tx => (
                     <div key={tx.id} className="flex items-center justify-between text-sm py-1 border-b border-slate-50 dark:border-slate-800 last:border-0">
-                      <span className="font-medium text-slate-700 dark:text-slate-300 truncate max-w-[150px]" title={tx.description}>{tx.description || 'Gasto sin nombre'}</span>
+                      <span className="font-medium text-slate-700 dark:text-slate-300 truncate min-w-0 flex-1 md:flex-none md:max-w-[150px]" title={tx.description}>{tx.description || 'Gasto sin nombre'}</span>
                       <span className="font-bold text-rose-600">{formatCurrency(Number(tx.amount))}</span>
                     </div>
                   ))
@@ -533,7 +572,7 @@ export const Reports = () => {
 
         {/* Side Table: Saldos Actuales */}
         <div className="space-y-6">
-          <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm h-full flex flex-col">
+          <div className="bg-white dark:bg-slate-900 p-4 md:p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm h-full flex flex-col">
             <h3 className="text-lg font-bold text-slate-800 dark:text-white mb-6">Saldos Actuales</h3>
             <div className="space-y-5 flex-1 w-full max-h-[500px] overflow-y-auto pr-2 scrollbar-thin">
               {accounts.map(acc => (
@@ -555,7 +594,7 @@ export const Reports = () => {
               <div className="bg-primary/5 dark:bg-primary/20 p-4 rounded-lg">
                 <p className="text-xs font-bold text-primary dark:text-primary-light uppercase tracking-widest mb-2">Resumen Total</p>
                 <div className="flex justify-between items-baseline">
-                  <p className="text-3xl font-black text-primary dark:text-white" title={formatCurrency(kpis.saldoFinal)}>{formatCurrency(kpis.saldoFinal)}</p>
+                  <p className="text-2xl md:text-3xl font-black text-primary dark:text-white break-all" title={formatCurrency(kpis.saldoFinal)}>{formatCurrency(kpis.saldoFinal)}</p>
                 </div>
               </div>
               <button className="w-full mt-4 py-2 text-sm font-bold text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
@@ -581,10 +620,15 @@ export const Reports = () => {
         const rows = Object.values(bySource).sort((a, b) => (b.income + b.expense) - (a.income + a.expense));
         return (
           <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+            <div className="px-4 md:px-6 py-4 border-b border-slate-100 dark:border-slate-800">
               <h3 className="font-bold text-slate-900 dark:text-white">Movimientos por Fuente</h3>
             </div>
-            <table className="w-full text-left">
+            <MobileStatList items={rows.map(r => ({ key: r.name, title: r.name, stats: [
+              { label: 'Ingresos', value: formatCurrency(r.income), className: 'text-emerald-600' },
+              { label: 'Gastos', value: formatCurrency(r.expense), className: 'text-rose-600' },
+              { label: 'Neto', value: formatCurrency(r.income - r.expense), className: r.income - r.expense >= 0 ? 'text-emerald-600' : 'text-rose-600' },
+            ] }))} />
+            <table className="hidden md:table w-full text-left">
               <thead><tr className="bg-slate-50 dark:bg-slate-800/50">
                 <th className="px-6 py-3 text-xs font-bold uppercase text-slate-500">Fuente</th>
                 <th className="px-6 py-3 text-xs font-bold uppercase text-slate-500 text-right">Ingresos</th>
@@ -621,10 +665,15 @@ export const Reports = () => {
         const rows = Object.values(byAccount);
         return (
           <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+            <div className="px-4 md:px-6 py-4 border-b border-slate-100 dark:border-slate-800">
               <h3 className="font-bold text-slate-900 dark:text-white">Movimientos por Cuenta</h3>
             </div>
-            <table className="w-full text-left">
+            <MobileStatList emptyText="No hay cuentas registradas" items={rows.map(r => ({ key: r.name, title: r.name, stats: [
+              { label: 'Ingresos', value: formatCurrency(r.income), className: 'text-emerald-600' },
+              { label: 'Gastos', value: formatCurrency(r.expense), className: 'text-rose-600' },
+              { label: 'Saldo', value: formatCurrency(r.balance), className: 'text-slate-900 dark:text-white' },
+            ] }))} />
+            <table className="hidden md:table w-full text-left">
               <thead><tr className="bg-slate-50 dark:bg-slate-800/50">
                 <th className="px-6 py-3 text-xs font-bold uppercase text-slate-500">Cuenta</th>
                 <th className="px-6 py-3 text-xs font-bold uppercase text-slate-500 text-right">Ingresos</th>
@@ -662,10 +711,15 @@ export const Reports = () => {
         const rows = Object.values(byPartner).filter(r => r.income > 0 || r.expense > 0);
         return (
           <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+            <div className="px-4 md:px-6 py-4 border-b border-slate-100 dark:border-slate-800">
               <h3 className="font-bold text-slate-900 dark:text-white">Movimientos por Sociedad</h3>
             </div>
-            <table className="w-full text-left">
+            <MobileStatList items={rows.map(r => ({ key: r.name, title: r.name, stats: [
+              { label: 'Ingresos', value: formatCurrency(r.income), className: 'text-emerald-600' },
+              { label: 'Gastos', value: formatCurrency(r.expense), className: 'text-rose-600' },
+              { label: 'Neto', value: formatCurrency(r.income - r.expense), className: r.income - r.expense >= 0 ? 'text-emerald-600' : 'text-rose-600' },
+            ] }))} />
+            <table className="hidden md:table w-full text-left">
               <thead><tr className="bg-slate-50 dark:bg-slate-800/50">
                 <th className="px-6 py-3 text-xs font-bold uppercase text-slate-500">Sociedad</th>
                 <th className="px-6 py-3 text-xs font-bold uppercase text-slate-500 text-right">Ingresos</th>
@@ -700,10 +754,15 @@ export const Reports = () => {
         const rows = Object.values(byCat).sort((a, b) => (b.income + b.expense) - (a.income + a.expense));
         return (
           <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+            <div className="px-4 md:px-6 py-4 border-b border-slate-100 dark:border-slate-800">
               <h3 className="font-bold text-slate-900 dark:text-white">Movimientos por Categoría</h3>
             </div>
-            <table className="w-full text-left">
+            <MobileStatList items={rows.map(r => ({ key: r.name, title: r.name, stats: [
+              { label: 'Movimientos', value: String(r.count) },
+              { label: 'Ingresos', value: formatCurrency(r.income), className: 'text-emerald-600' },
+              { label: 'Gastos', value: formatCurrency(r.expense), className: 'text-rose-600' },
+            ] }))} />
+            <table className="hidden md:table w-full text-left">
               <thead><tr className="bg-slate-50 dark:bg-slate-800/50">
                 <th className="px-6 py-3 text-xs font-bold uppercase text-slate-500">Categoría</th>
                 <th className="px-6 py-3 text-xs font-bold uppercase text-slate-500 text-right">Movimientos</th>
@@ -752,10 +811,26 @@ export const Reports = () => {
             </div>
           </div>
           <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+            <div className="px-4 md:px-6 py-4 border-b border-slate-100 dark:border-slate-800">
               <h3 className="font-bold text-slate-900 dark:text-white">Detalle de Obligaciones</h3>
             </div>
-            <table className="w-full text-left">
+            <MobileStatList emptyText="No hay obligaciones registradas" items={obligations.map(o => ({
+              key: o.id,
+              title: o.name,
+              subtitle: o.partner?.name ?? '—',
+              badge: (
+                <span className={clsx("shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold",
+                  o.status === 'PAID' ? 'bg-emerald-100 text-emerald-700' :
+                  o.status === 'PENDING' ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'
+                )}>{o.status === 'PAID' ? 'Pagado' : o.status === 'PENDING' ? 'Pendiente' : o.status}</span>
+              ),
+              stats: [
+                { label: 'Inicial', value: formatCurrency(Number(o.initialAmount)) },
+                { label: 'Pendiente', value: formatCurrency(Number(o.remainingAmount)), className: 'text-amber-600' },
+                { label: 'Vence', value: new Date(o.dueDate).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: '2-digit', timeZone: 'UTC' }) },
+              ],
+            }))} />
+            <table className="hidden md:table w-full text-left">
               <thead><tr className="bg-slate-50 dark:bg-slate-800/50">
                 <th className="px-6 py-3 text-xs font-bold uppercase text-slate-500">Nombre</th>
                 <th className="px-6 py-3 text-xs font-bold uppercase text-slate-500">Sociedad</th>

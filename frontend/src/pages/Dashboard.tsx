@@ -135,9 +135,9 @@ export const Dashboard = () => {
   const totalAccountsBalance = accounts.reduce((sum, acc) => sum + Number(acc.currentBalance), 0);
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-6 md:space-y-8 animate-in fade-in duration-500">
       {/* Title & New Button */}
-      <div className="flex items-end justify-between">
+      <div className="flex items-end justify-between gap-4">
         <div>
           <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Resumen</h2>
           <p className="text-slate-500 mt-1 text-sm md:text-base">Vista general del período seleccionado</p>
@@ -153,7 +153,7 @@ export const Dashboard = () => {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-        <div className="glass-card p-6 flex flex-col justify-between hover:shadow-md transition-shadow">
+        <div className="glass-card p-5 md:p-6 flex flex-col justify-between hover:shadow-md transition-shadow">
           <div>
             <div className="flex items-center justify-between mb-2">
               <span className="text-slate-500 font-medium text-xs md:text-sm">Saldo Total</span>
@@ -169,7 +169,7 @@ export const Dashboard = () => {
           </div>
         </div>
 
-        <div className="glass-card p-6 flex flex-col justify-between hover:shadow-md transition-shadow">
+        <div className="glass-card p-5 md:p-6 flex flex-col justify-between hover:shadow-md transition-shadow">
           <div>
             <div className="flex items-center justify-between mb-2">
               <span className="text-slate-500 font-medium text-xs md:text-sm">Deudas Pendientes</span>
@@ -186,7 +186,7 @@ export const Dashboard = () => {
           </div>
         </div>
 
-        <div className="glass-card p-6 flex flex-col justify-between hover:shadow-md transition-shadow">
+        <div className="glass-card p-5 md:p-6 flex flex-col justify-between hover:shadow-md transition-shadow">
           <div>
             <div className="flex items-center justify-between mb-2">
               <span className="text-slate-500 font-medium text-xs md:text-sm">Neto del Mes</span>
@@ -203,7 +203,7 @@ export const Dashboard = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
         {/* Left: Table Activity */}
         <div className="lg:col-span-2 space-y-6">
           <div className="glass-card overflow-hidden">
@@ -211,7 +211,45 @@ export const Dashboard = () => {
               <h3 className="font-bold text-slate-900 dark:text-white text-base md:text-lg">Actividad Reciente</h3>
               <button className="text-xs md:text-sm font-bold text-primary dark:text-slate-300 hover:underline">Descargar CSV</button>
             </div>
-            <div className="overflow-x-auto">
+            {/* Mobile: compact list */}
+            <div className="md:hidden">
+              {loading ? (
+                <div className="p-8 text-center text-slate-500">Cargando movimientos...</div>
+              ) : transactions.length === 0 ? (
+                <div className="p-6 text-center text-slate-500">No hay movimientos recientes</div>
+              ) : (
+                <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {transactions.map(tx => (
+                    <li key={tx.id} className="px-4 py-3 flex items-center gap-3">
+                      <div className={clsx(
+                        "size-9 rounded-xl flex items-center justify-center shrink-0",
+                        tx.type === 'INCOME' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400' :
+                        tx.type === 'EXPENSE' ? 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400' :
+                        'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400'
+                      )}>
+                        <span className="material-symbols-outlined text-[18px]">
+                          {tx.type === 'INCOME' ? 'south_west' : tx.type === 'EXPENSE' ? 'north_east' : 'swap_horiz'}
+                        </span>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">{tx.category?.name || 'Movimiento'}</p>
+                        <p className="text-xs text-slate-500">
+                          {new Date(tx.date).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })}
+                        </p>
+                      </div>
+                      <p className={clsx("text-sm font-bold whitespace-nowrap",
+                        tx.type === 'INCOME' ? 'text-emerald-600 dark:text-emerald-400' :
+                        tx.type === 'EXPENSE' ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'
+                      )}>
+                        {tx.type === 'EXPENSE' ? '-' : ''}{formatCurrency(tx.amount)}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto">
               {loading ? (
                 <div className="p-8 text-center text-slate-500">Cargando movimientos...</div>
               ) : (
@@ -261,7 +299,7 @@ export const Dashboard = () => {
               )}
             </div>
             <div className="px-6 py-3 md:py-4 bg-slate-50/50 dark:bg-slate-800/30 border-t border-slate-100 dark:border-slate-800 text-center">
-              <button className="text-[10px] md:text-sm font-bold text-primary dark:text-slate-300 flex items-center justify-center gap-2 w-full hover:gap-3 transition-all">
+              <button className="text-xs md:text-sm font-bold text-primary dark:text-slate-300 flex items-center justify-center gap-2 w-full py-1 hover:gap-3 transition-all">
                 Ver todos los movimientos <span className="material-symbols-outlined text-sm md:text-base">arrow_forward</span>
               </button>
             </div>
@@ -332,21 +370,21 @@ export const Dashboard = () => {
           <div className="bg-primary rounded-xl md:rounded-2xl p-5 md:p-6 text-white shadow-xl shadow-primary/30">
             <h3 className="font-bold text-base md:text-lg mb-4 md:mb-6">Acciones Rápidas</h3>
             <div className="grid grid-cols-2 md:grid-cols-2 gap-2 md:gap-3">
-              <button className="flex flex-col items-center justify-center p-2.5 md:p-3 bg-white/10 hover:bg-white/20 rounded-lg md:rounded-xl transition-all border border-white/5 group">
+              <button className="flex flex-col items-center justify-center p-3 bg-white/10 active:bg-white/25 hover:bg-white/20 rounded-lg md:rounded-xl transition-all border border-white/5 group">
                 <span className="material-symbols-outlined text-emerald-400 mb-1 group-hover:scale-110 transition-transform">add_circle</span>
-                <span className="text-[10px] md:text-xs font-bold">Ingreso</span>
+                <span className="text-xs font-bold">Ingreso</span>
               </button>
-              <button className="flex flex-col items-center justify-center p-2.5 md:p-3 bg-white/10 hover:bg-white/20 rounded-lg md:rounded-xl transition-all border border-white/5 group">
+              <button className="flex flex-col items-center justify-center p-3 bg-white/10 active:bg-white/25 hover:bg-white/20 rounded-lg md:rounded-xl transition-all border border-white/5 group">
                 <span className="material-symbols-outlined text-rose-400 mb-1 group-hover:scale-110 transition-transform">do_not_disturb_on</span>
-                <span className="text-[10px] md:text-xs font-bold">Gasto</span>
+                <span className="text-xs font-bold">Gasto</span>
               </button>
-              <button className="flex flex-col items-center justify-center p-2.5 md:p-3 bg-white/10 hover:bg-white/20 rounded-lg md:rounded-xl transition-all border border-white/5 group">
+              <button className="flex flex-col items-center justify-center p-3 bg-white/10 active:bg-white/25 hover:bg-white/20 rounded-lg md:rounded-xl transition-all border border-white/5 group">
                 <span className="material-symbols-outlined text-indigo-300 mb-1 group-hover:scale-110 transition-transform">share</span>
-                <span className="text-[10px] md:text-xs font-bold">Reparto</span>
+                <span className="text-xs font-bold">Reparto</span>
               </button>
-              <button className="flex flex-col items-center justify-center p-2.5 md:p-3 bg-white/10 hover:bg-white/20 rounded-lg md:rounded-xl transition-all border border-white/5 group">
+              <button className="flex flex-col items-center justify-center p-3 bg-white/10 active:bg-white/25 hover:bg-white/20 rounded-lg md:rounded-xl transition-all border border-white/5 group">
                 <span className="material-symbols-outlined text-amber-300 mb-1 group-hover:scale-110 transition-transform">account_balance</span>
-                <span className="text-[10px] md:text-xs font-bold">Préstamo</span>
+                <span className="text-xs font-bold">Préstamo</span>
               </button>
             </div>
           </div>

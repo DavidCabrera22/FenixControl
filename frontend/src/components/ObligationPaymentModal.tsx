@@ -80,11 +80,11 @@ export const ObligationPaymentModal = ({ isOpen, onClose, onPaymentSuccess, obli
   const partnerOptions = partners.map(p => ({ value: p.id, label: p.name }));
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <div className="fixed inset-0 m-0 z-[100] flex items-end sm:items-center justify-center sm:p-4">
       <div className="absolute inset-0 bg-slate-900/50 dark:bg-background-dark/80 backdrop-blur-sm transition-opacity" onClick={onClose}></div>
 
-      <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in zoom-in-95 duration-200">
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 px-6 py-4">
+      <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto overscroll-contain animate-sheet-up sm:animate-none">
+        <div className="sticky top-0 z-10 bg-white dark:bg-slate-900 flex items-center justify-between border-b border-slate-100 dark:border-slate-800 px-5 sm:px-6 py-4">
           <div className="flex items-center gap-3 text-emerald-600 dark:text-emerald-500">
             <span className="material-symbols-outlined">payments</span>
             <h2 className="text-lg font-bold tracking-tight">Pagar Obligación</h2>
@@ -94,7 +94,7 @@ export const ObligationPaymentModal = ({ isOpen, onClose, onPaymentSuccess, obli
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+        <form onSubmit={handleSubmit} className="p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 space-y-6">
           <div className="text-center pb-4 border-b border-slate-100 dark:border-slate-800">
              <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">{String(obligation.name)}</p>
              <h3 className="text-3xl font-black text-slate-900 dark:text-white mb-1">
@@ -108,7 +108,7 @@ export const ObligationPaymentModal = ({ isOpen, onClose, onPaymentSuccess, obli
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">Monto a Pagar</label>
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 font-bold">$</span>
-                  <input type="number" step="0.01" required value={amount} onChange={e => setAmount(e.target.value)} placeholder="0.00" className="w-full h-11 rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-8 pr-4 font-black text-slate-900 dark:text-slate-100 placeholder:font-medium focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all"/>
+                  <input type="number" inputMode="decimal" step="0.01" required value={amount} onChange={e => setAmount(e.target.value)} placeholder="0.00" className="w-full h-11 rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-8 pr-4 font-black text-slate-900 dark:text-slate-100 placeholder:font-medium focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all"/>
                 </div>
              </div>
 

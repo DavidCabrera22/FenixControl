@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { clsx } from 'clsx';
 import { SearchableSelect } from './SearchableSelect';
-import { createTransactionReport, type ReportTransaction } from '../lib/transactionReport';
+import { computePeriodBalance, createTransactionReport, type ReportTransaction } from '../lib/transactionReport';
 
 interface TransactionReportModalProps {
   isOpen: boolean;
@@ -25,7 +25,7 @@ export const TransactionReportModal = ({ isOpen, onClose }: TransactionReportMod
   const [selectedAccount, setSelectedAccount] = useState('');
 
   // Data lists
-  const [accounts, setAccounts] = useState<{ id: string; name: string }[]>([]);
+  const [accounts, setAccounts] = useState<{ id: string; name: string; initialBalance: string | number }[]>([]);
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
   const [thirdParties, setThirdParties] = useState<{ id: string; name: string }[]>([]);
   const [partners, setPartners] = useState<{ id: string; name: string }[]>([]);
@@ -109,8 +109,17 @@ export const TransactionReportModal = ({ isOpen, onClose }: TransactionReportMod
     }
 
     result.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+    // Balances always use every movement of the account(s), so the closing balance of a month
+    // is the opening balance of the next one regardless of the other filters.
+    const accountName = selectedAccount ? accounts.find(a => a.id === selectedAccount)?.name : '';
+    const otherFilters = !!(selectedCategory || selectedThirdParty || selectedPartner);
+    const balance = {
+      ...computePeriodBalance(accounts, allTransactions, { dateFrom, dateTo, accountId: selectedAccount || undefined }),
+      note: `Saldos de ${accountName ? `la cuenta ${accountName}` : 'todas las cuentas'}${otherFilters ? ', sin aplicar los filtros de categoría, tercero o sociedad' : ''}.`,
+    };
     try {
-      const pdf = createTransactionReport({ transactions: result, type: reportType, filters: activeFilters });
+      const pdf = createTransactionReport({ transactions: result, type: reportType, filters: activeFilters, balance });
       setReportUrl(URL.createObjectURL(pdf.output('blob')));
       setFilteredData(result);
       setStep('preview');

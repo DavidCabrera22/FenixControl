@@ -3,6 +3,7 @@ import { useOutletContext } from 'react-router-dom';
 import axios from 'axios';
 import { clsx } from 'clsx';
 import { formatCurrency } from '../lib/utils';
+import { computePeriodBalance } from '../lib/transactionReport';
 import {
   BarChart,
   Bar,
@@ -33,6 +34,7 @@ interface Transaction {
 interface Account {
   id: string;
   name: string;
+  initialBalance: string | number;
   currentBalance: string | number;
   type?: string;
   transactionsFrom?: Transaction[];
@@ -132,7 +134,9 @@ export const Reports = () => {
     gastos: 0,
     neto: 0,
     transferencias: 0,
+    saldoInicial: 0,
     saldoFinal: 0,
+    saldoActual: 0,
     deudaPendiente: 0,
   });
 
@@ -195,17 +199,20 @@ export const Reports = () => {
     // 1. Filter Transactions
     let filteredTxs = txs as PopulatedTransaction[];
 
-    // Date Filter
+    // Date Filter (dates are calendar days stored as UTC midnight: compare the YYYY-MM-DD part)
+    const now = new Date();
+    const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    let dateFrom: string | undefined;
+    let dateTo: string | undefined;
     if (dateFilter === 'THIS_YEAR') {
-      const year = new Date().getFullYear();
-      filteredTxs = filteredTxs.filter(t => new Date(t.date).getFullYear() === year);
+      dateFrom = `${now.getFullYear()}-01-01`;
+      dateTo = `${now.getFullYear()}-12-31`;
     } else if (dateFilter === 'THIS_MONTH') {
-      const now = new Date();
-      filteredTxs = filteredTxs.filter(t => {
-        const d = new Date(t.date);
-        return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
-      });
+      dateFrom = ymd(new Date(now.getFullYear(), now.getMonth(), 1));
+      dateTo = ymd(new Date(now.getFullYear(), now.getMonth() + 1, 0));
     }
+    if (dateFrom) filteredTxs = filteredTxs.filter(t => t.date.slice(0, 10) >= dateFrom);
+    if (dateTo) filteredTxs = filteredTxs.filter(t => t.date.slice(0, 10) <= dateTo);
 
     // Fuente, Cuenta, Socio
     if (sourceFilter !== 'ALL') {
@@ -254,7 +261,14 @@ export const Reports = () => {
       }
     });
 
-    const saldoFinal = accs.reduce((acc, curr) => acc + Number(curr.currentBalance), 0);
+    // Period balances use every movement of the account(s): the closing balance of a period
+    // is the opening balance of the next one.
+    const { opening, closing } = computePeriodBalance(accs, txs, {
+      dateFrom,
+      dateTo,
+      accountId: accountFilter !== 'ALL' ? accountFilter : undefined,
+    });
+    const saldoActual = accs.reduce((acc, curr) => acc + Number(curr.currentBalance), 0);
     const deudaPendiente = obs.reduce((acc, curr) => acc + Number(curr.remainingAmount), 0);
 
     setFilteredTransactions(filteredTxs);
@@ -263,7 +277,9 @@ export const Reports = () => {
       gastos,
       neto: ingresos - gastos,
       transferencias,
-      saldoFinal,
+      saldoInicial: opening,
+      saldoFinal: closing,
+      saldoActual,
       deudaPendiente
     });
 
@@ -286,7 +302,7 @@ export const Reports = () => {
 
     filteredTxs.forEach(t => {
       const d = new Date(t.date);
-      const monthName = d.toLocaleDateString('es-ES', { month: 'short', year: '2-digit' });
+      const monthName = d.toLocaleDateString('es-ES', { month: 'short', year: '2-digit', timeZone: 'UTC' });
       const amount = Number(t.amount);
       
       if (monthsObj[monthName]) {
@@ -422,7 +438,15 @@ export const Reports = () => {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 md:gap-4 mb-6 md:mb-8">
+      <div className="grid grid-cols-2 lg:grid-cols-4 2xl:grid-cols-7 gap-3 md:gap-4 mb-6 md:mb-8">
+        {/* Saldo Inicial */}
+        <div className="bg-white dark:bg-slate-900 p-4 md:p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm min-w-0">
+          <div className="flex justify-between items-start mb-2">
+            <span className="material-symbols-outlined text-teal-600 bg-teal-50 dark:bg-teal-500/10 p-2 rounded-lg">savings</span>
+          </div>
+          <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase">Saldo Inicial</p>
+          <p className="text-base sm:text-xl md:text-2xl font-bold text-slate-900 dark:text-white truncate" title={formatCurrency(kpis.saldoInicial)}>{formatCurrency(kpis.saldoInicial)}</p>
+        </div>
         {/* Ingresos */}
         <div className="bg-white dark:bg-slate-900 p-4 md:p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm min-w-0">
           <div className="flex justify-between items-start mb-2">
@@ -594,7 +618,7 @@ export const Reports = () => {
               <div className="bg-primary/5 dark:bg-primary/20 p-4 rounded-lg">
                 <p className="text-xs font-bold text-primary dark:text-primary-light uppercase tracking-widest mb-2">Resumen Total</p>
                 <div className="flex justify-between items-baseline">
-                  <p className="text-2xl md:text-3xl font-black text-primary dark:text-white break-all" title={formatCurrency(kpis.saldoFinal)}>{formatCurrency(kpis.saldoFinal)}</p>
+                  <p className="text-2xl md:text-3xl font-black text-primary dark:text-white break-all" title={formatCurrency(kpis.saldoActual)}>{formatCurrency(kpis.saldoActual)}</p>
                 </div>
               </div>
               <button className="w-full mt-4 py-2 text-sm font-bold text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">

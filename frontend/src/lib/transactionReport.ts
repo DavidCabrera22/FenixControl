@@ -15,11 +15,59 @@ export interface ReportTransaction {
   transactionSources?: { sourceId: string; amount: string | number; source: { id: string; name: string } }[];
 }
 
+export interface PeriodBalance {
+  opening: number;
+  closing: number;
+  /** Shown under the cards, e.g. which accounts the balance covers. */
+  note?: string;
+}
+
 export interface TransactionReportOptions {
   transactions: ReportTransaction[];
   type: 'detailed' | 'summary';
   filters: string[];
+  balance?: PeriodBalance;
   generatedAt?: Date;
+}
+
+export interface BalanceAccount {
+  id: string;
+  initialBalance: string | number;
+}
+
+/**
+ * Opening/closing balance of the accounts for a period, using the same rule as the backend:
+ * initialBalance + INCOME (accountTo) − EXPENSE (accountFrom) ± TRANSFER.
+ * The opening balance carries everything dated before `dateFrom`, so the closing balance
+ * of one month is the opening balance of the next.
+ */
+export function computePeriodBalance(
+  accounts: BalanceAccount[],
+  transactions: Pick<ReportTransaction, 'type' | 'amount' | 'date' | 'accountFrom' | 'accountTo'>[],
+  { dateFrom, dateTo, accountId }: { dateFrom?: string; dateTo?: string; accountId?: string },
+): Pick<PeriodBalance, 'opening' | 'closing'> {
+  const inScope = (id?: string) => !!id && (accountId ? id === accountId : accounts.some(a => a.id === id));
+  const effect = (tx: (typeof transactions)[number]) => {
+    const amount = Number(tx.amount);
+    if (tx.type === 'INCOME') return inScope(tx.accountTo?.id) ? amount : 0;
+    if (tx.type === 'EXPENSE') return inScope(tx.accountFrom?.id) ? -amount : 0;
+    if (tx.type === 'TRANSFER' && tx.accountFrom && tx.accountTo) {
+      return (inScope(tx.accountTo.id) ? amount : 0) - (inScope(tx.accountFrom.id) ? amount : 0);
+    }
+    return 0;
+  };
+  let opening = accounts
+    .filter(a => (accountId ? a.id === accountId : true))
+    .reduce((sum, a) => sum + Number(a.initialBalance), 0);
+  let closing = opening;
+  for (const tx of transactions) {
+    const day = tx.date.slice(0, 10);
+    if (dateTo && day > dateTo) continue;
+    const value = effect(tx);
+    closing += value;
+    if (dateFrom && day < dateFrom) opening += value;
+  }
+  return { opening, closing };
 }
 
 const colors = {
@@ -31,7 +79,7 @@ type Cell = { text: string; color?: string; bold?: boolean };
 type Column = { label: string; width: number; align?: 'right' };
 
 /** A vector document: physical page sizes, selectable text and explicit row pagination. */
-export function createTransactionReport({ transactions, type, filters, generatedAt = new Date() }: TransactionReportOptions) {
+export function createTransactionReport({ transactions, type, filters, balance, generatedAt = new Date() }: TransactionReportOptions) {
   const detailed = type === 'detailed';
   const pdf = new jsPDF({ orientation: detailed ? 'landscape' : 'portrait', unit: 'mm', format: 'a4', compress: true });
   pdf.setProperties({ title: 'Reporte de movimientos | Fenix Control', author: 'Fenix Control', subject: detailed ? 'Detalle de movimientos' : 'Resumen por categoría y fuente' });
@@ -146,12 +194,20 @@ export function createTransactionReport({ transactions, type, filters, generated
   }
   y += 6;
   ensure(44);
-  const cardWidth = (contentWidth - 8) / 3;
-  [
-    { label: 'TOTAL INGRESOS', value: income, color: colors.green },
-    { label: 'TOTAL GASTOS', value: expense, color: colors.red },
-    { label: 'BALANCE NETO', value: income - expense, color: colors.ink },
-  ].forEach((card, i) => {
+  const cards = balance
+    ? [
+        { label: 'SALDO INICIAL', value: balance.opening, color: colors.teal },
+        { label: 'TOTAL INGRESOS', value: income, color: colors.green },
+        { label: 'TOTAL GASTOS', value: expense, color: colors.red },
+        { label: 'SALDO FINAL', value: balance.closing, color: colors.ink },
+      ]
+    : [
+        { label: 'TOTAL INGRESOS', value: income, color: colors.green },
+        { label: 'TOTAL GASTOS', value: expense, color: colors.red },
+        { label: 'BALANCE NETO', value: income - expense, color: colors.ink },
+      ];
+  const cardWidth = (contentWidth - 4 * (cards.length - 1)) / cards.length;
+  cards.forEach((card, i) => {
     const x = margin + i * (cardWidth + 4);
     fill(x, y, cardWidth, 25, colors.light);
     fill(x, y, 1, 25, card.color);
@@ -165,6 +221,11 @@ export function createTransactionReport({ transactions, type, filters, generated
   y += 31;
   write(`${transactions.length} movimientos  ·  Valores en pesos colombianos (COP)`, margin, y, 9, colors.muted);
   y += 7;
+  if (balance) {
+    const lines = wrap(`Saldo final = saldo inicial + ingresos - gastos ± transferencias.${balance.note ? ` ${balance.note}` : ''}`, contentWidth, 8);
+    write(lines, margin, y, 8, colors.muted);
+    y += lines.length * lineHeight + 3;
+  }
   if (transfers.length) {
     write(`${transfers.length} transferencias por ${money(transfers.reduce((sum, t) => sum + Number(t.amount), 0))} · No afectan el balance neto.`, margin, y, 8, colors.muted);
     y += 7;
@@ -175,6 +236,7 @@ export function createTransactionReport({ transactions, type, filters, generated
     ensure(20);
     fill(margin, y, contentWidth, 20, colors.light);
     write('No se encontraron movimientos con los filtros seleccionados.', margin + 5, y + 7, 10, colors.muted);
+    y += 20;
   } else if (detailed) {
     ensure(24);
     columns = [
@@ -265,6 +327,18 @@ export function createTransactionReport({ transactions, type, filters, generated
     write('BALANCE NETO DEL PERÍODO', margin + 5, y + 4, 9, colors.white, true);
     write('Ingresos menos gastos', margin + 5, y + 10, 8, '#C8D9E2');
     write(money(income - expense), width - margin - 5, y + 6, 16, colors.white, true, 'right');
+    y += 19;
+  }
+  if (balance) {
+    columns = [];
+    continuation = '';
+    ensure(26);
+    y += 4;
+    fill(margin, y, contentWidth, 19, colors.light);
+    fill(margin, y, 1, 19, colors.teal);
+    write('SALDO FINAL DEL PERÍODO', margin + 5, y + 4, 9, colors.ink, true);
+    write(`Saldo inicial ${money(balance.opening)} · pasa como saldo inicial del período siguiente`, margin + 5, y + 10, 8, colors.muted);
+    write(money(balance.closing), width - margin - 5, y + 6, 16, colors.ink, true, 'right');
   }
   const pageCount = pdf.getNumberOfPages();
   for (let page = 1; page <= pageCount; page++) {

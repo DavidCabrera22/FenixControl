@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import axios from 'axios';
-import { formatCurrency } from '../lib/utils';
+import { formatCurrency, todayLocal } from '../lib/utils';
 import { clsx } from 'clsx';
 import { TransactionModal } from '../components/TransactionModal';
 import { TransactionViewModal } from '../components/TransactionViewModal';
@@ -40,7 +40,7 @@ export const Transactions = () => {
 
   // Filters
   const [filterDateFrom, setFilterDateFrom] = useState('');
-  const [filterDateTo, setFilterDateTo] = useState(new Date().toISOString().split('T')[0]);
+  const [filterDateTo, setFilterDateTo] = useState(todayLocal());
   const [filterType, setFilterType] = useState('Todos los tipos');
 
   const [filterAccount, setFilterAccount] = useState('Todas las cuentas');
@@ -105,7 +105,7 @@ export const Transactions = () => {
 
   const handleClearFilters = () => {
     setFilterDateFrom('');
-    setFilterDateTo(new Date().toISOString().split('T')[0]);
+    setFilterDateTo(todayLocal());
     setFilterType('Todos los tipos');
     setFilterAccount('Todas las cuentas');
     setFilterCategory('Todas las categorías');
@@ -127,7 +127,7 @@ export const Transactions = () => {
 
   const activeFilterCount = [
     filterDateFrom !== '',
-    filterDateTo !== new Date().toISOString().split('T')[0],
+    filterDateTo !== todayLocal(),
     filterType !== 'Todos los tipos',
     filterAccount !== 'Todas las cuentas',
     filterCategory !== 'Todas las categorías',

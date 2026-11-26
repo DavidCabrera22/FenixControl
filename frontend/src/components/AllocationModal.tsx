@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { SearchableSelect } from './SearchableSelect';
-import { formatCurrency } from '../lib/utils';
+import { formatCurrency, todayLocal } from '../lib/utils';
 import { CurrencyInput } from './CurrencyInput';
 
 interface AllocationModalProps {
@@ -21,7 +21,7 @@ export const AllocationModal = ({ isOpen, onClose, onSaved, initialData }: Alloc
   const [accounts, setAccounts] = useState<Account[]>([]);
   
   // Form fields
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(todayLocal());
   const [accountId, setAccountId] = useState('');
   const [totalAmount, setTotalAmount] = useState('');
   const [status, setStatus] = useState('OPEN');
@@ -35,13 +35,13 @@ export const AllocationModal = ({ isOpen, onClose, onSaved, initialData }: Alloc
     }
     
     if (initialData && isOpen) {
-      setDate(initialData.date ? new Date(initialData.date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]);
+      setDate(initialData.date ? new Date(initialData.date).toISOString().split('T')[0] : todayLocal());
       setAccountId(initialData.accountId || initialData.account?.id || '');
       setTotalAmount(initialData.totalAmount ? String(initialData.totalAmount) : '');
       setStatus(initialData.status || 'OPEN');
       setNotes(initialData.notes || '');
     } else if (!initialData && isOpen) {
-      setDate(new Date().toISOString().split('T')[0]);
+      setDate(todayLocal());
       setAccountId('');
       setTotalAmount('');
       setStatus('OPEN');

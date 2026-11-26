@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { SearchableSelect } from './SearchableSelect';
 import { CurrencyInput } from './CurrencyInput';
+import { todayLocal } from '../lib/utils';
 
 interface TransactionModalProps {
   isOpen: boolean;
@@ -44,7 +45,7 @@ export const TransactionModal = ({ isOpen, onClose, onSaved, initialData }: Tran
   const [isTransfer, setIsTransfer] = useState(false);
 
   // Form fields
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(todayLocal());
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -76,7 +77,7 @@ export const TransactionModal = ({ isOpen, onClose, onSaved, initialData }: Tran
 
         if (initialData?.id && txDetailRes) {
           const tx = txDetailRes.data;
-          setDate(tx.date ? new Date(tx.date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]);
+          setDate(tx.date ? new Date(tx.date).toISOString().split('T')[0] : todayLocal());
           setAmount(tx.amount ? String(tx.amount) : '');
           setAccountFrom(tx.accountFrom?.id || tx.accountFromId || tx.accountTo?.id || tx.accountToId || '');
           setAccountTo('');
@@ -100,7 +101,7 @@ export const TransactionModal = ({ isOpen, onClose, onSaved, initialData }: Tran
             setThirdPartyId('');
           }
         } else if (!initialData) {
-          setDate(new Date().toISOString().split('T')[0]);
+          setDate(todayLocal());
           setAmount('');
           setAccountFrom('');
           setAccountTo('');
@@ -178,7 +179,7 @@ export const TransactionModal = ({ isOpen, onClose, onSaved, initialData }: Tran
       setSourceId('');
       setThirdPartyId('');
       setPartnerId('');
-      setDate(new Date().toISOString().split('T')[0]);
+      setDate(todayLocal());
       setAmount('');
       setDescription('');
       setIsTransfer(false);
